@@ -403,6 +403,7 @@
     <label for="titles">Titles</label><label class="switch" style="grid-column: 2 / 4"><input id="titles" type="checkbox" checked><span class="track"></span></label>
     <label for="lights" class="lib-only hidden" title="Lights of library assets that ask for one in their manifest">Lights</label><label class="switch lib-only hidden" style="grid-column: 2 / 4"><input id="lights" type="checkbox" checked><span class="track"></span></label>
     <span class="lbl">Speed</span><span id="speedOut" style="grid-column: 2 / 4">×1</span>
+    <span class="lbl" title="A few seconds when a scene opens: the camera turns in, a mesh builds, the splats flood out">Intro</span><label class="switch" title="Play the intro when a scene opens"><input type="checkbox" id="introOn"><span class="track"></span></label><button id="introPlay" title="Play the intro again now">Play</button>
   </div></details>
   <details><summary><span class="ic">◎</span>Detail</summary><div class="body">
     <label for="radius">Full detail</label><input id="radius" type="range" min="0" max="100" value="45"><output id="radiusOut"></output>
@@ -437,7 +438,7 @@
     <tr><td><b>Shift+X</b></td><td>floaters on / off</td><td><b>X</b></td><td>erase by hand</td></tr>
     <tr class="lib-only hidden"><td><b>L</b></td><td>library</td><td><b>Drag</b></td><td>move library asset</td></tr>
   </table></div></div></details>
-  <div id="version"><span id="versionText">v0.17</span> · <a href="https://github.com/ibagaturiya/gaussian_exhibition" target="_blank" rel="noopener">source (AGPL-3.0)</a></div>
+  <div id="version"><span id="versionText">v0.18</span> · <a href="https://github.com/ibagaturiya/gaussian_exhibition" target="_blank" rel="noopener">source (AGPL-3.0)</a></div>
 </div></div>
 <script>
 // date follows the file itself, so it stays right after every edit
@@ -498,7 +499,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { zip, unzipSync, strToU8, strFromU8 } from 'three/addons/libs/fflate.module.js';
 import { MeshoptSimplifier } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_simplifier.module.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SplatMesh, SparkRenderer, SplatEdit, SplatEditSdf, SplatEditSdfType, SplatEditRgbaBlendMode, RgbaArray } from '@sparkjsdev/spark';
+import { SplatMesh, SparkRenderer, SplatEdit, SplatEditSdf, SplatEditSdfType, SplatEditRgbaBlendMode, RgbaArray, dyno } from '@sparkjsdev/spark';
 
 // ---------- scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: false });
@@ -587,6 +588,7 @@ async function handleFiles(fileList, demo = false) {
   $('#empty').classList.add('hidden');
   $('#list').classList.remove('hidden');
   document.body.classList.add('has-exhibits');
+  if (!exhibits.length) introHold(); // a new scene: one intro once all of it is in
 
   for (let i = 0; i < mains.length; i++) {
     const f = mains[i];
@@ -606,7 +608,7 @@ async function handleFiles(fileList, demo = false) {
   }
   status('');
   layout();
-  if (exhibits.length) overview();
+  if (exhibits.length && !introPlay()) overview();
 }
 
 // sidecar files (mtl, bin, textures) resolved by name
@@ -978,6 +980,7 @@ function addExhibit(data) {
   drawLabel(ex);
   renderList();
   if (ex.splat && floatersOn) queueClean(ex);
+  introAdd();
 }
 
 function drawLabel(ex) {
@@ -1393,9 +1396,9 @@ function findFloaters(ex, level) {
 // The Floaters switch works on every splat: on = floaters taken out (at the chosen strength), off = the scans as they are.
 // Each splat keeps the file's own detail levels next to its cleaned ones, so switching back and forth is instant;
 // only the first time a splat is cleaned at a strength takes a few seconds, one splat after the other.
-const FLOATER_KEY = 'exhibition.floaters';
+const FLOATER_KEY = 'exhibition.floaters.v2'; // v2: off by default (floaters shown)
 const floaterPref = (() => { try { return JSON.parse(localStorage.getItem(FLOATER_KEY)) || {}; } catch { return {}; } })();
-let floatersOn = floaterPref.on ?? true, floaterLevel = CLEAN[floaterPref.level] ? floaterPref.level : 'medium';
+let floatersOn = floaterPref.on ?? false, floaterLevel = CLEAN[floaterPref.level] ? floaterPref.level : 'medium';
 let cleanChain = Promise.resolve(), cleanPending = 0;
 const cachedClean = ex => floatersOn && ex.cache?.splat === ex.splat && ex.cache.level === floaterLevel ? ex.cache : null;
 function queueClean(ex) {
@@ -1971,6 +1974,7 @@ async function openExhibition(src) {
     const scene = await src.scene();
     userImported = true;
     [...exhibits].forEach(removeExhibit);
+    introHold();
     const st = scene.settings || {};
     // settings first: the import budget decides how the clouds are read
     if (st.floaters) setFloaters(!!st.floaters.on, CLEAN[st.floaters.level] ? st.floaters.level : floaterLevel);
@@ -2030,7 +2034,8 @@ async function openExhibition(src) {
     }
     exhibits.forEach(drawLabel); layout(); assignLights(); status('');
     if (exhibits.some(e => e.lights?.length)) document.querySelectorAll('#detail .lib-only').forEach(el => el.classList.remove('hidden'));
-    if (scene.camera) {
+    if (introPlay()) {}
+    else if (scene.camera) {
       tween = null; camera.position.fromArray(scene.camera.position); setLook(new THREE.Vector3().fromArray(scene.camera.look)); applyCam();
       speed = Math.max(1, ...exhibits.map(e => { const s = e.box.getSize(new THREE.Vector3()); return Math.max(s.x, s.y, s.z) / 2; }));
     } else if (exhibits.length) overview();
@@ -2468,12 +2473,252 @@ function decimate(mesh) {
   } catch (err) { console.warn('decimate', err); return null; }
 }
 
+// ---------- intro ----------
+// A few seconds when a scene opens, for all its scans at once: the camera turns half around the main object
+// while it flies in close (into its cloud of floaters). The objects' points pop up and edges join them into a mesh;
+// then a wave of light grows out from each object's core, shaped like the object, and turns the mesh into splats
+// as it passes, with a glowing rim where it is. The floaters fly out last. Same block in both viewers; each supplies introItems():
+// { splat or obj, box (its core, in the world), points() (world positions) }, or { obj, late: true } for a backdrop
+// that comes in with the floaters (the site's sky).
+const INTRO_KEY = 'gaussianExhibition.intro';
+const INTRO = { on: (() => { try { return JSON.parse(localStorage.getItem(INTRO_KEY)) ?? true; } catch { return true; } })(),
+  state: 'off', T: 0, items: [], wire: null, path: null };
+const INTRO_LEN = 4;     // seconds, the whole intro
+const INTRO_SPIN = .55;  // share of it the camera turns; after that it only glides in
+// shares of the intro: the wave grows from the core (BEAM0) to the object's edge (BEAM1), then the floaters come in until FLOAT1
+const BEAM0 = .2, BEAM1 = .55, FLOAT1 = .8, GLOW = new THREE.Color(1, .78, .55);
+const introQuiet = () => !INTRO.on || matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the time the wave reaches a point of an item: by its distance from the core's centre, 1 = the core box's edge
+const beamAt = (it, x, y, z) => BEAM0 + (BEAM1 - BEAM0) * Math.min(1, Math.hypot((x - it.fc.x) / it.fr.x, (y - it.fc.y) / it.fr.y, (z - it.fc.z) / it.fr.z));
+// splats inside the core appear where the wave is, glowing for a moment; the ones outside (floaters) fly out after
+function floodModifier(u) {
+  const f = v => v.toFixed(4);
+  return dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+    const d = new dyno.Dyno({
+      inTypes: { gsplat: dyno.Gsplat, t: 'float', c: 'vec3', r: 'vec3' },
+      outTypes: { gsplat: dyno.Gsplat },
+      statements: ({ inputs: i, outputs: o }) => `
+        ${o.gsplat} = ${i.gsplat};
+        vec3 off = ${i.gsplat}.center - ${i.c};
+        float d = length(off / ${i.r});
+        float h = fract(sin(float(${i.gsplat}.index) * 12.9898) * 43758.5453);
+        bool core = d <= 1.0;
+        float born = core ? mix(${f(BEAM0)}, ${f(BEAM1)}, d) : ${f(BEAM1)} + ${f(FLOAT1 - BEAM1 - .07)} * clamp(log2(d) / 3.0, 0.0, 1.0);
+        float q = ${i.t} - born - (h - 0.5) * 0.015;
+        float p = clamp(q / (core ? 0.04 : 0.07), 0.0, 1.0);
+        p = p * p * (3.0 - 2.0 * p);
+        if (!core) ${o.gsplat}.center = ${i.c} + off * mix(0.6, 1.0, p);
+        ${o.gsplat}.scales *= p;
+        ${o.gsplat}.rgba.a *= p;
+        // only small splats glow: a large one lit up would flash as a big disc
+        vec3 sc = ${i.gsplat}.scales;
+        float big = max(sc.x, max(sc.y, sc.z)) / max(${i.r}.x, max(${i.r}.y, ${i.r}.z));
+        float glow = core ? step(0.0, q) * (1.0 - smoothstep(0.0, 0.1, q)) * (1.0 - smoothstep(0.02, 0.08, big)) : 0.0;
+        ${o.gsplat}.rgba.rgb = mix(${o.gsplat}.rgba.rgb, vec3(${f(GLOW.r)}, ${f(GLOW.g)}, ${f(GLOW.b)}) * 1.3, glow * 0.85);`.split('\n'),
+    });
+    return { gsplat: d.apply({ gsplat, t: u.t, c: u.c, r: u.r }).gsplat };
+  });
+}
+function introHide(it) {
+  if (it.splat) {
+    if (!it.splat.userData.flood) {
+      const u = { t: dyno.dynoFloat(0), c: dyno.dynoVec3(new THREE.Vector3()), r: dyno.dynoVec3(new THREE.Vector3(1, 1, 1)) };
+      it.splat.userData.flood = u;
+      it.splat.worldModifier = floodModifier(u);
+      it.splat.updateGenerator(); it.splat.updateVersion();
+    }
+  } else if (it.obj) it.obj.visible = false;
+}
+function introShow(it) {
+  if (it.splat?.userData.flood) { delete it.splat.userData.flood; it.splat.worldModifier = undefined; it.splat.updateGenerator(); it.splat.updateVersion(); }
+  if (it.obj) it.obj.visible = true;
+}
+// a scene starts loading: what comes in stays hidden until introPlay()
+function introHold() { introStop(); if (introQuiet()) return false; INTRO.state = 'hold'; return true; }
+function introAdd() { if (INTRO.state === 'hold') introItems().forEach(introHide); }
+// the mesh of the intro: a few thousand points of the objects (no floaters), each joined to its 3 nearest
+function introWire(items) {
+  const per = THREE.MathUtils.clamp(Math.round(5000 / items.length), 250, 1600), P = [], born = [], conv = [];
+  for (const it of items) {
+    const src = it.points?.(); if (!src || src.length < 9) continue;
+    const n = src.length / 3, b = it.box.clone().expandByScalar(it.box.getSize(new THREE.Vector3()).length() * .03), v = new THREE.Vector3();
+    const take = [];
+    for (let tries = 0; take.length < per * 3 && tries < per * 6; tries++) {
+      const i = Math.random() * n | 0;
+      v.set(src[i * 3], src[i * 3 + 1], src[i * 3 + 2]);
+      if (b.containsPoint(v)) take.push(v.x, v.y, v.z);
+    }
+    const c = it.box.getCenter(new THREE.Vector3()), R = it.box.getSize(new THREE.Vector3()).length() / 2 || 1;
+    for (let i = 0; i < take.length; i += 3) {
+      P.push(take[i], take[i + 1], take[i + 2]);
+      const d = Math.min(1, Math.hypot(take[i] - c.x, take[i + 1] - c.y, take[i + 2] - c.z) / R);
+      born.push(.03 + .08 * d + Math.random() * .04); // from the core out, with some scatter
+      conv.push(beamAt(it, take[i], take[i + 1], take[i + 2])); // when the wave turns it into splats
+    }
+  }
+  const N = P.length / 3; if (N < 4) return null;
+  // nearest neighbours through a hash grid
+  const box = new THREE.Box3().setFromArray(P), sz = box.getSize(new THREE.Vector3());
+  const cell = Math.max(Math.cbrt(Math.max(sz.x * sz.y * sz.z, 1e-9) / N) * 1.6, sz.length() / 400, 1e-6);
+  const key = (x, y, z) => `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`, grid = new Map();
+  for (let i = 0; i < N; i++) { const k = key(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
+  const seen = new Set(), E = [], eBorn = [], eConv = [], side = [];
+  for (let i = 0; i < N; i++) {
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], gx = Math.floor(x / cell), gy = Math.floor(y / cell), gz = Math.floor(z / cell);
+    const best = [];
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+      for (const j of grid.get(`${gx + a},${gy + b},${gz + c}`) || []) {
+        if (j === i) continue;
+        const d = (P[j * 3] - x) ** 2 + (P[j * 3 + 1] - y) ** 2 + (P[j * 3 + 2] - z) ** 2;
+        if (best.length < 3 || d < best[2][0]) { best.push([d, j]); best.sort((p, q) => p[0] - q[0]); if (best.length > 3) best.pop(); }
+      }
+    }
+    for (const [, j] of best) {
+      const k = i < j ? i * N + j : j * N + i; if (seen.has(k)) continue; seen.add(k);
+      const t = Math.max(born[i], born[j]) + .04 + Math.random() * .03; // an edge starts once both ends are there
+      E.push(x, y, z, P[j * 3], P[j * 3 + 1], P[j * 3 + 2]); eBorn.push(t, t); eConv.push(conv[i], conv[j]); side.push(0, 1);
+    }
+  }
+  const css = getComputedStyle(document.documentElement);
+  const fg = new THREE.Color(css.getPropertyValue('--fg').trim() || '#f5f5f7');
+  const edge = new THREE.Color(css.getPropertyValue('--accent').trim() || '#8a3a16').lerp(fg, .35);
+  // gone once the wave has passed; warming up just before it gets there
+  const uT = { value: 0 }, beam = `float gone = smoothstep(conv, conv + 0.03, uT); float warm = smoothstep(conv - 0.05, conv, uT) * (1.0 - gone);`;
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  pg.setAttribute('born', new THREE.Float32BufferAttribute(born, 1));
+  pg.setAttribute('conv', new THREE.Float32BufferAttribute(conv, 1));
+  const points = new THREE.Points(pg, new THREE.ShaderMaterial({
+    uniforms: { uT, uColor: { value: fg }, uGlow: { value: GLOW }, uPx: { value: 3 * renderer.getPixelRatio() } }, transparent: true, depthWrite: false,
+    vertexShader: `uniform float uT, uPx; attribute float born, conv; varying float vA, vWarm;
+      void main() { float p = clamp((uT - born) / 0.025, 0.0, 1.0); ${beam}
+        vA = p * (1.0 - gone); vWarm = warm; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = uPx * p * (1.0 + 1.2 * (1.0 - p) * step(0.01, p) + warm); }`,
+    fragmentShader: `uniform vec3 uColor, uGlow; varying float vA, vWarm;
+      void main() { vec2 q = gl_PointCoord - 0.5; if (dot(q, q) > 0.25 || vA <= 0.0) discard; gl_FragColor = vec4(mix(uColor, uGlow, vWarm), vA); }`,
+  }));
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(E, 3));
+  lg.setAttribute('born', new THREE.Float32BufferAttribute(eBorn, 1));
+  lg.setAttribute('conv', new THREE.Float32BufferAttribute(eConv, 1));
+  lg.setAttribute('side', new THREE.Float32BufferAttribute(side, 1));
+  const lines = new THREE.LineSegments(lg, new THREE.ShaderMaterial({
+    uniforms: { uT, uColor: { value: edge }, uGlow: { value: GLOW } }, transparent: true, depthWrite: false,
+    vertexShader: `uniform float uT; attribute float born, side, conv; varying float vSide, vGrow, vConv;
+      void main() { vSide = side; vGrow = clamp((uT - born) / 0.04, 0.0, 1.0); vConv = conv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uT; uniform vec3 uColor, uGlow; varying float vSide, vGrow, vConv;
+      void main() { float conv = vConv; ${beam}
+        if (vSide > vGrow || vGrow <= 0.0 || gone >= 1.0) discard;
+        gl_FragColor = vec4(mix(uColor, uGlow, warm), (0.75 + 0.25 * warm) * (1.0 - gone)); }`,
+  }));
+  const g = new THREE.Group(); g.add(lines, points);
+  g.renderOrder = points.renderOrder = lines.renderOrder = 5;
+  points.frustumCulled = lines.frustumCulled = false;
+  g.userData.uT = uT;
+  return g;
+}
+// everything is in: play. false when there is no intro to play (the viewer frames the scene itself then)
+function introPlay(force) {
+  if (INTRO.state !== 'hold') return false;
+  const late = introItems().filter(it => it.late && it.obj);
+  const items = introItems().filter(it => !it.late && it.box && !it.box.isEmpty());
+  if (!items.length || (introQuiet() && !force)) { INTRO.state = 'off'; introItems().forEach(introShow); return false; }
+  INTRO.items = [...items, ...late];
+  late.forEach(introHide);
+  // the main object: the one nearest the middle of everything
+  const all = new THREE.Box3(); items.forEach(it => all.union(it.box));
+  const mid = all.getCenter(new THREE.Vector3());
+  const main = items.reduce((a, b) => b.box.getCenter(new THREE.Vector3()).distanceTo(mid) < a.box.getCenter(new THREE.Vector3()).distanceTo(mid) ? b : a);
+  const target = main.box.getCenter(new THREE.Vector3()), ms = main.box.getSize(new THREE.Vector3());
+  const s = Math.max(ms.x, ms.y, ms.z, .1), allS = all.getSize(new THREE.Vector3()).length();
+  const r1 = s * .95, r0 = Math.max(allS * 1.1, s * 7);
+  INTRO.path = { target, r0, r1, rise: .3, a1: 0, sweep: Math.PI };
+  INTRO.wire?.removeFromParent();
+  const wire = new THREE.Group();
+  for (const it of items) {
+    introHide(it);
+    it.fc = it.box.getCenter(new THREE.Vector3());
+    const h = it.box.getSize(new THREE.Vector3()).multiplyScalar(.5), m = Math.max(h.x, h.y, h.z, 1e-3);
+    it.fr = new THREE.Vector3(Math.max(h.x, m * .35), Math.max(h.y, m * .35), Math.max(h.z, m * .35));
+    const u = it.splat?.userData.flood;
+    if (u) { u.c.value.copy(it.fc); u.r.value.copy(it.fr); }
+  }
+  const mesh = introWire(items); if (mesh) { wire.add(mesh); wire.userData.uT = mesh.userData.uT; }
+  INTRO.wire = wire; scene.add(wire);
+  INTRO.T = 0; INTRO.state = 'play'; tween = null;
+  introCamera(0);
+  return true;
+}
+// only a turn around the vertical: the camera looks down at the same angle all the way in
+function introCamera(T) {
+  const p = INTRO.path, e = 1 - (1 - T) ** 3, sp = Math.min(T / INTRO_SPIN, 1);
+  const r = p.r1 * (p.r0 / p.r1) ** (1 - e);
+  const a = p.a1 - p.sweep * (1 - sp * sp * (3 - 2 * sp)); // turns at the start: speeds up gently, eases to a stop
+  camera.position.set(p.target.x + Math.sin(a) * r, p.target.y + r * p.rise, p.target.z + Math.cos(a) * r);
+  setLook(p.target.clone().sub(camera.position)); applyCam();
+}
+function introFinish() {
+  INTRO.items.forEach(introShow); INTRO.items = [];
+  if (INTRO.wire) { INTRO.wire.removeFromParent(); INTRO.wire.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); INTRO.wire = null; }
+}
+// anything the visitor does ends the intro where it is
+function introStop() {
+  if (INTRO.state === 'play') { introFinish(); INTRO.state = 'off'; }
+}
+dom.addEventListener('pointerdown', introStop, true);
+dom.addEventListener('wheel', introStop, true);
+addEventListener('keydown', e => { if (!['Shift', 'Meta', 'Control', 'Alt'].includes(e.key)) introStop(); }, true);
+function introTick(dt) {
+  if (INTRO.state !== 'play') return;
+  if (tween) { introStop(); return; } // flying somewhere else (list, overview key)
+  INTRO.T = Math.min(1, INTRO.T + Math.min(dt, 1 / 30) / INTRO_LEN); // a slow frame does not skip the show
+  const T = INTRO.T;
+  introCamera(T);
+  if (INTRO.wire?.userData.uT) INTRO.wire.userData.uT.value = T;
+  for (const it of INTRO.items) {
+    if (it.late) { it.obj.visible = T >= BEAM1; continue; }
+    const u = it.splat?.userData.flood;
+    if (u) { u.t.value = T; it.splat.updateVersion(); }
+    else if (it.obj) it.obj.visible = T >= (BEAM0 + BEAM1) / 2; // meshes and point clouds: once the wave is half way
+  }
+  if (T >= 1) { introFinish(); INTRO.state = 'off'; }
+}
+function setIntro(on) {
+  INTRO.on = on; $('#introOn').checked = on;
+  try { localStorage.setItem(INTRO_KEY, JSON.stringify(on)); } catch {}
+}
+$('#introOn').checked = INTRO.on;
+$('#introOn').onchange = e => setIntro(e.target.checked);
+// Play: the intro again on what is loaded now, also when the switch is off
+$('#introPlay').onclick = () => { introStop(); INTRO.state = 'hold'; introAdd(); introPlay(true); };
+window.intro = INTRO; // for testing from the console
+
+// what the intro shows: every exhibit, its box in the room and its points (centres of splats, vertices of meshes)
+function introItems() {
+  return exhibits.map(ex => ({ splat: ex.splat || null, obj: ex.splat ? null : ex.content, box: ex.box ? worldBox(ex) : null, points: () => introPoints(ex) }));
+}
+function introPoints(ex) {
+  ex.root.updateMatrixWorld(true);
+  const out = [], v = new THREE.Vector3();
+  if (ex.samples) {
+    const m = ex.content.matrixWorld, s = ex.samples;
+    for (let i = 0; i < s.length; i += 3) { v.set(s[i], s[i + 1], s[i + 2]).applyMatrix4(m); out.push(v.x, v.y, v.z); }
+  } else ex.content.traverse(o => {
+    if (!o.isMesh && !o.isPoints) return;
+    const p = o.geometry.attributes.position, st = Math.max(1, Math.floor(p.count / 20000));
+    for (let i = 0; i < p.count; i += st) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); out.push(v.x, v.y, v.z); }
+  });
+  return new Float32Array(out);
+}
+
 // ---------- loop ----------
 applyTheme(); applyCam(); readRadius(); readBudget(); showSpeed();
 const clock = new THREE.Clock();
 let detailClock = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), .1);
+  introTick(dt);
   if (tween) {
     tween.t = Math.min(tween.t + dt / .9, 1);
     const s = tween.t * tween.t * (3 - 2 * tween.t);
@@ -2567,7 +2812,7 @@ $('#tour').onclick = hideTour;
 addEventListener('keydown', e => { if (e.key === 'Escape') hideTour(); });
 const retour = () => { if (!$('#tour').classList.contains('hidden')) showTour(); };
 addEventListener('resize', retour); new ResizeObserver(retour).observe($('#bar'));  // the Library button may still appear
-try { if (!localStorage.getItem('exhibition.tourSeen') && !new URLSearchParams(location.search).has('open')) setTimeout(() => { if ($('#notice').classList.contains('hidden')) showTour(); }, 1500); } catch {}
+try { if (!localStorage.getItem('exhibition.tourSeen') && !new URLSearchParams(location.search).has('open')) setTimeout(function later() { if (['hold', 'play'].includes(INTRO.state)) return setTimeout(later, 500); if ($('#notice').classList.contains('hidden')) showTour(); }, 1500); } catch {} // after the intro
 </script>
 </body>
 </html>
