@@ -49,7 +49,7 @@
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
   /* panels over the scene keep their text readable: more frost */
-  :is(#detail, #library, #publish, #list, #status, #empty > div, #notice > div) {
+  :is(#detail, #publish, #list, #status, #hover, #empty > div, #notice > div) {
     background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,255,255,.02) 50%), color-mix(in srgb, var(--tint) 100%, var(--bg) 45%);
     backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7); }
 
@@ -70,7 +70,7 @@
 
   /* tooltips: short, under the control, never while a menu is open */
   [data-tip] { position: relative; }
-  body:has(:is(#detail:not(.folded), #library:not(.hidden), #publish:not(.hidden))) [data-tip]::after { display: none !important; }
+  body:has(:is(#detail:not(.folded), #publish:not(.hidden))) [data-tip]::after { display: none !important; }
   @media (hover: hover) {
     [data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
       background: rgba(20,20,24,.82); color: #fff; font-size: 11px; font-weight: 500; padding: 5px 9px; border-radius: 8px; white-space: nowrap;
@@ -125,8 +125,6 @@
   #list li.sel { background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 45%, var(--fg)); }
   #list li .k { color: var(--muted); font-size: 11px; margin-left: 6px; }
   #list li.err { color: var(--muted); text-decoration: line-through; }
-  #list li .meta { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; margin: 4px 0 2px; white-space: normal; color: var(--muted); font-size: 11px; }
-  #list li .meta span:nth-child(odd) { color: var(--fg); }
   #list li .clean { white-space: normal; margin: 6px 0 2px; cursor: default; color: var(--muted); font-size: 11px; }
   #list li .clean .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   #list li .clean button { padding: 3px 10px; font-size: 11px; background: var(--fill); }
@@ -136,6 +134,38 @@
   #list li .clean input:focus { outline: none; border-color: var(--accent); }
   #list li .clean .tip { color: color-mix(in srgb, var(--accent) 45%, var(--fg)); margin-top: 4px; }
   body.erasing canvas { cursor: crosshair; }
+  /* Exhibition | Site: what belongs to one mode only */
+  body.mode-site .exh-only, body:not(.mode-site) .site-only { display: none !important; }
+  #modeSeg { display: flex; gap: 2px; background: var(--fill); border-radius: 999px; padding: 3px; }
+  #modeSeg button { padding: 4px 12px; }
+  #modeSeg button.on { background: var(--tint); color: var(--fg); box-shadow: 0 1px 6px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.2); }
+  :root[data-theme="light"] #modeSeg button.on { background: #fff; }
+  /* site: visibility and colour of each scan in the list, the selected scan's place, aligning */
+  body.mode-site #list:not(.folded) { width: 330px; }
+  #list li .vis { margin: 0 6px 0 0; vertical-align: -2px; }
+  #list li .sw { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+  #list li.off { color: var(--muted); text-decoration: line-through; }
+  #list.folded :is(#sel, #align) { display: none; }
+  #sel, #align { flex: none; margin: 6px -2px 0; padding: 10px 8px 4px; border-top: 1px solid var(--line); }
+  #sel h1, #align h1 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+  #sel .grid { display: grid; grid-template-columns: auto 1fr auto 1fr auto 1fr; gap: 6px 6px; align-items: center; }
+  #sel .grid label { color: var(--muted); font-size: 11px; }
+  #sel input[type=number] { font: inherit; color: var(--fg); background: var(--fill); border: 1px solid transparent; border-radius: 8px; padding: 3px 6px; width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+  #sel input[type=number]:focus { outline: none; border-color: var(--accent); }
+  #sel .row, #align .row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  :is(#sel, #align) .row button, #bCropAuto { padding: 4px 10px; font-size: 12px; background: var(--fill); }
+  :is(#sel, #align) .row button:hover { background: var(--fill-hi); }
+  :is(#sel, #align) .row button.on { background: var(--accent-soft); }
+  #align ol { margin: 4px 0; padding-left: 20px; font-variant-numeric: tabular-nums; }
+  #align .row label { display: flex; gap: 4px; align-items: center; color: var(--muted); }
+  #align .step { color: color-mix(in srgb, var(--accent) 45%, var(--fg)); margin: 4px 0; }
+  #alApply:not(:disabled) { background: var(--accent) !important; color: #fff; font-weight: 600; }
+  #hover { position: fixed; pointer-events: none; font-size: 11px; padding: 5px 9px; border-radius: 8px; white-space: nowrap; display: none; z-index: 3; }
+  #legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--muted); }
+  #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  #covStats { font-variant-numeric: tabular-nums; }
+  #detail select { font: inherit; color: var(--fg); background: var(--fill); border: 1px solid transparent; border-radius: 8px; padding: 3px 6px; width: 100%; }
+  #detail select option { color: #1d1d1b; }
 
   /* settings popover under the toolbar, sections folded */
   #detail { top: var(--top); right: 14px; width: min(320px, calc(100vw - 28px)); padding: 0; z-index: 4; overflow: hidden;
@@ -196,16 +226,16 @@
   #touchbar { bottom: 14px; left: 50%; transform: translateX(-50%); display: none; gap: 4px; padding: 5px; border-radius: 999px; z-index: 3; }
   #touchbar button { min-width: 44px; min-height: 40px; font-size: 15px; }
 
-  /* library and publish: popovers under the toolbar, like the menu */
-  #library, #publish { top: var(--top); right: 14px; width: min(320px, calc(100vw - 28px)); max-height: calc(100vh - var(--top) - 14px);
+  /* publish: a popover under the toolbar, like the menu */
+  #publish { top: var(--top); right: 14px; width: min(320px, calc(100vw - 28px)); max-height: calc(100vh - var(--top) - 14px);
     display: flex; flex-direction: column; gap: 8px; z-index: 4; padding: 12px 14px 14px; border-radius: 20px; transform-origin: top right; animation: pop .22s cubic-bezier(.3,1.3,.6,1); }
-  #library header, #publish header { display: flex; align-items: center; gap: 6px; }
-  #library header h1, #publish header h1 { font-size: 11px; font-weight: 600; margin: 0; flex: 1; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-  #library header button, #publish header button { width: 28px; height: 28px; padding: 0; font-size: 16px; color: var(--muted); }
-  #library select, #library input, #publish select, #publish input { font: inherit; color: var(--fg); background: var(--fill); border: 1px solid transparent;
+  #publish header { display: flex; align-items: center; gap: 6px; }
+  #publish header h1 { font-size: 11px; font-weight: 600; margin: 0; flex: 1; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  #publish header button { width: 28px; height: 28px; padding: 0; font-size: 16px; color: var(--muted); }
+  #publish select, #publish input { font: inherit; color: var(--fg); background: var(--fill); border: 1px solid transparent;
     border-radius: 10px; padding: 6px 10px; width: 100%; }
-  :is(#library, #publish) :is(select, input):focus { outline: none; border-color: var(--accent); }
-  #library select option, #publish select option { color: #1d1d1b; }
+  #publish :is(select, input):focus { outline: none; border-color: var(--accent); }
+  #publish select option { color: #1d1d1b; }
   #publish label { color: var(--muted); display: grid; gap: 4px; }
   #publish .row { display: flex; gap: 6px; }
   #publish .row button { background: var(--fill); }
@@ -224,13 +254,6 @@
   #pubShows .acts button { padding: 2px 9px; font-size: 11px; background: var(--fill); }
   #pubShows .acts button.del { min-width: 7.5em; } /* same size when it asks "Really delete?", so the second click hits it */
   #pubShows .acts a { font-size: 11px; }
-  #libItems { overflow: auto; min-height: 0; }
-  #libItems h2 { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 8px 0 2px; }
-  #libItems .item { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 10px; cursor: pointer; }
-  #libItems .item:hover { background: var(--fill); }
-  #libItems .item img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; flex: none; background: var(--line); }
-  #libItems .item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #libItems .note { color: var(--muted); padding: 4px 0; }
   body:not(.has-exhibits) #bSave { display: none; }
 
   /* first steps: the screen darkens, numbered notes with arrows point at what to click */
@@ -257,9 +280,8 @@
 
   .touch-only { display: none; }
   @media (pointer: coarse) {
-    #library select, #library input, #publish select, #publish input { font-size: 16px; } /* iOS zooms into smaller inputs */
-    #libItems .item { min-height: 44px; }
-    body.has-exhibits #touchbar { display: flex; }
+    #publish select, #publish input { font-size: 16px; } /* iOS zooms into smaller inputs */
+      body.has-exhibits #touchbar { display: flex; }
     body.has-exhibits #list { max-height: calc(100vh - var(--top) - 76px); }
     .touch-only { display: revert; }
     .desk-only { display: none; }
@@ -270,7 +292,7 @@
     #bar button { min-height: 34px; }
     #list { left: 10px; }
     #list:not(.folded) { width: calc(100vw - 20px); max-height: 45vh; }
-    #detail, #library, #publish { right: 10px; width: calc(100vw - 20px); }
+    #detail, #publish { right: 10px; width: calc(100vw - 20px); }
   }
 </style>
 <script>
@@ -360,8 +382,9 @@
 <div id="empty"><div class="ui">
   <div class="big"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><circle cx="6" cy="15" r="2.4"/><circle cx="17.5" cy="15.5" r="2.8"/><path d="M3 21h18"/></svg></div>
   <strong>Drop your models here</strong>
-  splats · point clouds · meshes, as many as you like
-  <div class="types">.ply .splat .ksplat .spz · .glb .gltf .obj(+mtl) .fbx .stl .3dm .pcd .xyz .pts · saved exhibitions (.zip)</div>
+  splats · point clouds · meshes, as many as you like<br>
+  <span class="note">Exhibition lays them out side by side · Site puts scans of one place together, to align them</span>
+  <div class="types">.ply .splat .ksplat .spz · .glb .gltf .obj(+mtl) .fbx .stl .3dm .pcd .xyz .pts · saved exhibitions (.zip) · site alignments (.json)</div>
   <button id="pick" class="primary">Choose files…</button>
   <div class="desk-only" style="margin-top:8px">or paste them: copy files in the Finder, then ⌘V here</div>
   <div class="touch-only" style="margin-top:8px"><button class="paste-btn">or paste a link</button></div>
@@ -371,37 +394,83 @@
   <button id="noticeOk" class="primary">Open the viewer empty</button></div></div>
 
 <div id="list" class="ui hidden">
-  <div class="phead fold"><h1>Exhibition<span class="count" id="exCount"></span></h1><svg class="i chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+  <div class="phead fold"><h1><span id="listTitle">Exhibition</span><span class="count" id="exCount"></span></h1><svg class="i chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
   <ol></ol>
+  <div id="sel" class="hidden site-only">
+    <h1 id="selName">–</h1>
+    <div class="grid">
+      <label for="px">x</label><input id="px" type="number" step="0.05">
+      <label for="py">y</label><input id="py" type="number" step="0.05">
+      <label for="pz">z</label><input id="pz" type="number" step="0.05">
+      <label for="ry" title="turn around the vertical axis">turn°</label><input id="ry" type="number" step="0.5">
+      <label for="rx" title="tilt forward / back">tilt°</label><input id="rx" type="number" step="0.1">
+      <label for="rz" title="tilt sideways">roll°</label><input id="rz" type="number" step="0.1">
+      <label for="sc" title="Scaniverse scans are in metres: keep 1 unless a scan is clearly off">scale</label><input id="sc" type="number" step="0.001" min="0.01">
+      <label for="cr" title="Radius in metres around the scan's centre; outside it nothing is drawn, picked or counted. Hides the sky dome Scaniverse puts around each scan. 0 = show everything">crop m</label><input id="cr" type="number" step="0.5" min="0">
+      <button id="bCropAuto" title="Back to the automatic crop radius" style="grid-column: 5 / 7">auto crop</button>
+    </div>
+    <div class="row">
+      <button id="gMove" title="M: drag arrows to move">Move</button>
+      <button id="gTurn" title="R: drag the ring to turn">Turn</button>
+      <button id="bAlign" title="Pick the same spots on this scan and on another one">Align by points</button>
+      <button id="bLevel" title="Set tilt and roll back to 0">Level</button>
+      <button id="bFlip" title="F: turn the scan upside down, if it loaded wrong way up">Flip</button>
+      <button id="bGround" title="G: put the lowest part of the scan at height 0">On ground</button>
+      <button id="bFly" title="Fly to it">Fly to</button>
+      <button id="bRemove" title="Del: remove from the viewer (the file is not touched)">Remove</button>
+    </div>
+  </div>
+  <div id="align" class="hidden site-only">
+    <h1>Align <span id="alMoving"></span></h1>
+    <div id="alStep" class="step"></div>
+    <ol id="alPairs"></ol>
+    <div class="row">
+      <label title="Scaniverse scans are already level (phone gravity): only turn and move"><input id="alLevel" type="checkbox" checked> keep level</label>
+      <label title="Only if a scan has the wrong size"><input id="alScale" type="checkbox"> allow scale</label>
+    </div>
+    <div class="row">
+      <button id="alApply" disabled>Apply</button>
+      <button id="alUndoPt" title="Remove the last picked point">Back</button>
+      <button id="alClose">Done</button>
+    </div>
+    <div id="alNote" class="note"></div>
+  </div>
 </div>
 
 <div id="bar" class="ui">
   <button id="bAdd" data-tip="Add files, or drop them anywhere">+ Add</button>
-  <button id="bLib" class="hidden" data-tip="Prepared assets at real scale · L">Library</button>
   <button id="bPaste" class="paste-btn touch-only" title="Paste a link to a model file">Paste</button>
   <button id="bSave" data-tip="Download everything as one .zip">Save</button>
   <button id="bPublish" data-tip="Online for a few days, as a link">Publish</button>
+  <button id="bTop" class="site-only" data-tip="Straight down on the site · T">Top</button>
+  <button id="bCov" class="site-only" data-tip="Coverage map on the ground · C">Coverage</button>
   <span class="sep"></span>
-  <label id="floatSwitch" class="switch" data-tip="Loose splats and sky domes out of every scan · Shift+X">
-    <input type="checkbox" id="floatOn"><span class="track"></span><span class="lbl">Remove floaters</span><span class="prog" id="floatProg"></span></label>
+  <div id="modeSeg"><button id="mExh" class="on" data-tip="Gallery: every scan the same size, side by side">Exhibition</button><button id="mSite" data-tip="Real size, each scan in its place: align scans of one site">Site</button></div>
+  <span class="sep"></span>
+  <label id="floatSwitch" class="switch" data-tip="Off hides loose splats and sky domes in every scan · Shift+X">
+    <input type="checkbox" id="floatOn"><span class="track"></span><span class="lbl">Show floaters</span><span class="prog" id="floatProg"></span></label>
   <span class="sep"></span>
   <button id="bHelp" class="icon" aria-label="How it works" data-tip="How it works"><b style="font-size:15px">?</b></button>
   <button id="bMenu" class="icon" data-tip="Settings · H" aria-label="settings">⋯</button>
 </div>
 
 <div id="status" class="ui"></div>
+<div id="hover" class="ui"></div>
 <div id="detail" class="ui folded"><div class="scroll">
   <details><summary><span class="ic">✦</span>Floaters</summary><div class="body">
-    <span class="lbl">Remove</span><label class="switch" style="grid-column: 2 / 4"><input type="checkbox" id="floatOn2"><span class="track"></span><span class="note" id="floatNote"></span></label>
+    <span class="lbl">Show</span><label class="switch" style="grid-column: 2 / 4"><input type="checkbox" id="floatOn2"><span class="track"></span><span class="note" id="floatNote"></span></label>
     <span class="lbl">Strength</span><div class="seg"><button data-level="light">light</button><button data-level="medium" class="on">medium</button><button data-level="strong">strong</button></div>
-    <div class="wide note">Takes loose splats and small cut-off clouds out of every splat, e.g. the sky dome around a Scaniverse scan, and fits each exhibit to what is left. To erase more by hand: select a splat, then <b>Erase</b> in its row (X).</div>
+    <div class="wide note">Switched off, loose splats and small cut-off clouds are taken out of every splat, e.g. the sky dome around a Scaniverse scan, and fits each exhibit to what is left. To erase more by hand: select a splat, then <b>Erase</b> in its row (X).</div>
   </div></details>
   <details><summary><span class="ic">◐</span>View</summary><div class="body">
-    <span class="lbl">Size</span><button id="bScale" class="on" style="grid-column: 2 / 4" title="U: uniform size vs. original units">Uniform size</button>
+    <span class="lbl exh-only">Size</span><button id="bScale" class="on exh-only" style="grid-column: 2 / 4" title="U: uniform size vs. original units">Uniform size</button>
+    <span class="lbl site-only">Colours</span><label class="switch site-only" style="grid-column: 2 / 4" title="K: colour each scan, to see seams and overlaps"><input type="checkbox" id="tintOn"><span class="track"></span><span class="note">one colour per scan</span></label>
+    <span class="lbl site-only">Grid</span><label class="switch site-only" style="grid-column: 2 / 4" title="Shift+G: the 1 m grid on the ground"><input type="checkbox" id="gridOn" checked><span class="track"></span><span class="note">1 m on the ground</span></label>
+    <label for="sky" class="site-only" title="One scan's sky dome, drawn behind the whole site like a real sky (it moves with you, so it is always far away)">Sky</label>
+    <select id="sky" class="site-only" style="grid-column: 2 / 4"><option value="">none</option></select>
     <span class="lbl">Theme</span><button id="bTheme" style="grid-column: 2 / 4" title="B">Light</button>
-    <label for="gap">Spacing</label><input id="gap" type="range" min="0" max="20" step=".25" value="2.5"><output id="gapOut">2.5 m</output>
-    <label for="titles">Titles</label><label class="switch" style="grid-column: 2 / 4"><input id="titles" type="checkbox" checked><span class="track"></span></label>
-    <label for="lights" class="lib-only hidden" title="Lights of library assets that ask for one in their manifest">Lights</label><label class="switch lib-only hidden" style="grid-column: 2 / 4"><input id="lights" type="checkbox" checked><span class="track"></span></label>
+    <label for="gap" class="exh-only">Spacing</label><input id="gap" class="exh-only" type="range" min="0" max="20" step=".25" value="2.5"><output id="gapOut" class="exh-only">2.5 m</output>
+    <label for="titles" class="exh-only">Titles</label><label class="switch exh-only" style="grid-column: 2 / 4"><input id="titles" type="checkbox" checked><span class="track"></span></label>
     <span class="lbl">Speed</span><span id="speedOut" style="grid-column: 2 / 4">×1</span>
     <span class="lbl" title="A few seconds when a scene opens: the camera turns in, a mesh builds, the splats flood out">Intro</span><label class="switch" title="Play the intro when a scene opens"><input type="checkbox" id="introOn"><span class="track"></span></label><button id="introPlay" title="Play the intro again now">Play</button>
   </div></details>
@@ -409,12 +478,27 @@
     <label for="radius">Full detail</label><input id="radius" type="range" min="0" max="100" value="45"><output id="radiusOut"></output>
     <span class="lbl">Beyond</span><div class="seg"><button id="mSimplify" class="on">simplify</button><button id="mHide">hide</button></div>
     <label for="budget" title="Point clouds and splats with more points are thinned while loading. Moving the slider reloads them.">Import</label><input id="budget" type="range" min="0" max="100" value="50"><output id="budgetOut"></output>
+    <label for="splats" title="How many splats are drawn at most. Spark picks the most useful ones for the current view: near and on screen first.">Splats</label><input id="splats" type="range" min="0" max="100"><output id="splatsOut"></output>
+    <label for="pixel" title="Splats smaller than this on screen are merged into coarser ones. Larger = faster.">Coarser</label><input id="pixel" type="range" min="0" max="100" value="0"><output id="pixelOut"></output>
   </div></details>
-  <details><summary><span class="ic">⁘</span>Points</summary><div class="body">
+  <details id="covSec" class="site-only"><summary><span class="ic">▦</span>Coverage</summary><div class="body">
+    <span class="lbl">Map</span><label class="switch" style="grid-column: 2 / 4" title="C"><input type="checkbox" id="covOn"><span class="track"></span><span class="note">on the ground</span></label>
+    <span class="lbl">Show</span><div class="seg"><button id="cDensity" class="on" title="How many splats per square">density</button><button id="cOverlap" title="How many scans cover each square">overlap</button><button id="cScans" title="Which scan covers each square">scans</button></div>
+    <label for="cell">Square</label><input id="cell" type="range" min="0" max="100" value="45"><output id="cellOut"></output>
+    <label for="band" title="Only count splats up to this height above the ground: leave out roofs and trees to see the walkable area">Up to</label><input id="band" type="range" min="0" max="100" value="100"><output id="bandOut"></output>
+    <span class="lbl">Splats</span><label class="switch" style="grid-column: 2 / 4"><input id="covSplats" type="checkbox" checked><span class="track"></span><span class="note">scans over the map</span></label>
+    <div id="legend" class="wide"></div>
+    <div id="covStats" class="wide note"></div>
+  </div></details>
+  <details class="site-only"><summary><span class="ic">⌖</span>Alignment</summary><div class="body">
+    <span class="lbl">File</span><button id="bSaveAlign" style="grid-column: 2 / 4" title="Where each scan stands, as a small .json: drop it here again to place the scans">Save alignment (.json)</button>
+    <div class="wide note">Save (in the bar) keeps everything with the scans themselves. The alignment file is only the places: drop it together with the scans, on any device.</div>
+  </div></details>
+  <details class="exh-only"><summary><span class="ic">⁘</span>Points</summary><div class="body">
     <label for="ptSize" title="Point clouds only; splats and meshes are not affected">Size</label><input id="ptSize" type="range" min="-100" max="100" value="0"><output id="ptSizeOut">×1</output>
     <span class="lbl">Shape</span><div class="seg"><button id="shSquare" class="on">square</button><button id="shCircle">circle</button></div>
   </div></details>
-  <details id="gumSec"><summary><span class="ic">⟲</span>Gumball</summary><div class="body">
+  <details id="gumSec" class="exh-only"><summary><span class="ic">⟲</span>Gumball</summary><div class="body">
     <span class="lbl">Show</span><label class="switch" style="grid-column: 2 / 4" title="G with Shift: a ring gizmo on the selected exhibit, to turn it freely"><input type="checkbox" id="gumOn"><span class="track"></span><span class="note" id="gumNote"></span></label>
     <span class="lbl">Snap</span><div class="seg"><button data-snap="0">free</button><button data-snap="15" class="on">15°</button><button data-snap="90">90°</button></div>
     <span class="lbl">Selected</span><div class="seg gum-acts" style="flex-wrap: wrap">
@@ -424,7 +508,7 @@
       <button data-rot="reset" title="Back to how it was loaded">Reset</button></div>
     <div class="wide note">Select an exhibit, then drag the rings (red, green, blue: tip, turn, roll). It stays standing on the floor in its place. ⌘Z undoes.</div>
   </div></details>
-  <details id="keys"><summary><span class="ic">⌘</span>Keys</summary><div class="body"><div class="wide" id="keyTable"><table>
+  <details id="keys"><summary><span class="ic">⌘</span>Keys</summary><div class="body"><div class="wide" id="keyTable"><table class="exh-only">
     <tr><td><b>Left-drag</b></td><td>orbit</td><td><b>Click</b></td><td>select</td></tr>
     <tr><td><b>Right-drag</b></td><td>turn camera</td><td><b>Dbl-click</b></td><td>fly to exhibit</td></tr>
     <tr><td><b>Middle-drag</b></td><td>pan</td><td><b>N / P</b></td><td>next / previous</td></tr>
@@ -436,26 +520,32 @@
     <tr><td><b>O</b></td><td>overview</td><td><b>G</b></td><td>back on the floor</td></tr>
     <tr><td><b>Shift+G</b></td><td>gumball on / off</td><td><b>⌘Z</b></td><td>undo turn / erase</td></tr>
     <tr><td><b>Shift+X</b></td><td>floaters on / off</td><td><b>X</b></td><td>erase by hand</td></tr>
-    <tr class="lib-only hidden"><td><b>L</b></td><td>library</td><td><b>Drag</b></td><td>move library asset</td></tr>
+  </table><table class="site-only">
+  <tr><td><b>Left-drag</b></td><td>orbit around the point you grab</td><td><b>Click</b></td><td>select scan</td></tr>
+  <tr><td><b>Right-drag</b></td><td>turn camera</td><td><b>Dbl-click</b></td><td>fly to that point</td></tr>
+  <tr><td><b>Middle-drag</b></td><td>pan</td><td><b>M / R</b></td><td>move / turn selected (gizmo)</td></tr>
+  <tr><td><b>Wheel</b></td><td>move towards the cursor</td><td><b>↑ ↓ ← →</b></td><td>nudge selected 5 cm (Shift 50 cm, Alt 1 cm)</td></tr>
+  <tr><td><b>W A S D</b></td><td>fly</td><td><b>, / .</b></td><td>turn selected ±0.5° (Shift ±5°)</td></tr>
+  <tr><td><b>Q / E</b></td><td>up / down</td><td><b>PgUp / PgDn</b></td><td>raise / lower selected</td></tr>
+  <tr><td><b>1 / 2</b></td><td>slower / faster</td><td><b>⌘Z</b></td><td>undo a move</td></tr>
+  <tr><td><b>O / T</b></td><td>overview / top view</td><td><b>N / P</b></td><td>next / previous scan</td></tr>
+  <tr><td><b>C / K</b></td><td>coverage / scan colours</td><td><b>Esc</b></td><td>deselect, end aligning</td></tr>
+  <tr><td><b>V</b></td><td>show / hide selected</td><td><b>Del</b></td><td>remove selected</td></tr>
+  <tr><td><b>Shift+X</b></td><td>floaters on / off</td><td><b>X</b></td><td>erase by hand</td></tr>
+  <tr><td><b>G</b></td><td>selected on the ground</td><td><b>Shift+G</b></td><td>grid on / off</td></tr>
   </table></div></div></details>
-  <div id="version"><span id="versionText">v0.18</span> · <a href="https://github.com/ibagaturiya/gaussian_exhibition" target="_blank" rel="noopener">source (AGPL-3.0)</a></div>
+  <div id="version"><span id="versionText">v0.19</span> · <a href="https://github.com/ibagaturiya/gaussian_exhibition" target="_blank" rel="noopener">source (AGPL-3.0)</a></div>
 </div></div>
 <script>
 // date follows the file itself, so it stays right after every edit
 (() => { const d = new Date(document.lastModified); if (isNaN(d)) return;
   const p = n => String(n).padStart(2, '0');
-  document.getElementById('versionText').textContent = `v0.17 · ${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; })();
+  document.getElementById('versionText').textContent = `v0.19 · ${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; })();
 </script>
 <div id="touchbar" class="ui">
   <button id="tPrev" aria-label="previous exhibit">‹</button>
   <button id="tOverview">overview</button>
   <button id="tNext" aria-label="next exhibit">›</button>
-</div>
-<div id="library" class="ui hidden">
-  <header><h1>Library</h1><button id="libClose" aria-label="close library">×</button></header>
-  <select id="libCollection" aria-label="collection"></select>
-  <input id="libSearch" type="search" placeholder="Search" aria-label="search the library" autocomplete="off">
-  <div id="libItems"></div>
 </div>
 <div id="publish" class="ui hidden">
   <header><h1>Publish a link</h1><button id="pubClose" aria-label="close">×</button></header>
@@ -494,7 +584,6 @@ import { PCDLoader } from 'three/addons/loaders/PCDLoader.js';
 import { Rhino3dmLoader } from 'three/addons/loaders/3DMLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { zip, unzipSync, strToU8, strFromU8 } from 'three/addons/libs/fflate.module.js';
 import { MeshoptSimplifier } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_simplifier.module.js';
@@ -511,7 +600,8 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 5000);
 camera.position.set(0, 1.6, 8);
-scene.add(new SparkRenderer({ renderer }));
+const spark = new SparkRenderer({ renderer });
+scene.add(spark);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -534,7 +624,7 @@ function applyTheme() {
   if (grid) { scene.remove(grid); grid.geometry.dispose(); }
   grid = new THREE.GridHelper(400, 400, t.grid, t.grid2);
   grid.renderOrder = -10; // opaque and first: splats write no depth, so a transparent grid would draw on top of them
-  scene.add(grid);
+  scene.add(grid); showGrid();
   exhibits.forEach(e => e.label && drawLabel(e));
   $('#bTheme').textContent = theme === 'dark' ? 'Light' : 'Dark';
 }
@@ -547,8 +637,12 @@ const status = (msg) => { const s = $('#status'); s.style.display = msg ? 'block
 let slotGap = 2.5;          // metres of empty floor between exhibits (slider)
 const UNIFORM_SIZE = 3;     // largest dimension of each exhibit in uniform mode
 let uniform = true;
-const exhibits = [];        // { name, root, pivot, content, localBox, userScale, label, splat, libraryAsset }
+const exhibits = [];        // { name, root, pivot, content, localBox, userScale, label, splat }
 let selected = null;
+// Exhibition (gallery grid) or Site (real places): the same exhibits, two arrangements
+let viewMode = (() => { const q = new URLSearchParams(location.search).get('mode'); if (q) return q === 'site' ? 'site' : 'exhibition';
+  try { return localStorage.getItem('gaussianExhibition.mode') === 'site' ? 'site' : 'exhibition'; } catch { return 'exhibition'; } })();
+const siteMode = () => viewMode === 'site';
 window.exhibition = { exhibits, camera, scene }; // for inspection from the console
 
 // ---------- loading ----------
@@ -573,7 +667,7 @@ async function loadDemo() {
 }
 
 async function handleFiles(fileList, demo = false) {
-  const files = [...fileList];
+  const files = await siteFiles([...fileList]); // alignments read, Scaniverse's numbered names fixed
   // a saved exhibition: its zip, or the unzipped folder dropped in
   const zipped = files.find(f => ext(f.name) === 'zip');
   if (zipped) return openExhibition(zipSource(zipped));
@@ -584,6 +678,7 @@ async function handleFiles(fileList, demo = false) {
   }
   const { byName, urlFor } = resolver(files);
   const mains = files.filter(f => MAIN_EXT.includes(ext(f.name)));
+  if (!mains.length && fileList.length !== files.length) return; // only an alignment
   if (!mains.length) { status('No supported model files in the drop.'); setTimeout(() => status(''), 3000); return; }
   $('#empty').classList.add('hidden');
   $('#list').classList.remove('hidden');
@@ -977,6 +1072,7 @@ function addExhibit(data) {
   pivot.add(data.content); root.add(pivot); scene.add(root);
   const ex = { ...data, root, pivot, userScale: 1, lift: 0, erase: [] };
   exhibits.push(ex);
+  siteAdded(ex);
   drawLabel(ex);
   renderList();
   if (ex.splat && floatersOn) queueClean(ex);
@@ -989,7 +1085,7 @@ function drawLabel(ex) {
   g.fillStyle = THEMES[theme].label;
   g.font = '500 64px -apple-system, Helvetica Neue, Arial, sans-serif';
   g.textBaseline = 'middle';
-  const idx = String(exhibits.filter(e => !e.libraryAsset).indexOf(ex) + 1).padStart(2, '0');
+  const idx = String(exhibits.indexOf(ex) + 1).padStart(2, '0');
   g.fillText(`${idx}  ${ex.name}`, 8, 70, 1008);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   if (ex.label) { ex.label.material.map.dispose(); ex.label.material.map = tex; ex.label.material.needsUpdate = true; return; }
@@ -997,21 +1093,12 @@ function drawLabel(ex) {
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
   ex.label.rotation.x = -Math.PI / 2;
   ex.label.position.y = .005;
-  ex.label.visible = showTitles && !ex.libraryAsset; // library assets are furnishing, not exhibits
+  ex.label.visible = showTitles && !siteMode();
   ex.root.add(ex.label);
 }
 
 // fit pivot (rotation + scale) into its slot: centred in x/z, standing on the floor
 function fitExhibit(ex) {
-  // library assets keep real scale and their own origin as insertion point; the root is placed freely
-  if (ex.libraryAsset) {
-    const b = ex.localBox.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(ex.pivot.quaternion));
-    const lift = ex.lift * (b.max.y - b.min.y);
-    ex.pivot.scale.setScalar(1);
-    ex.pivot.position.set(0, lift, 0);
-    ex.box = b.translate(new THREE.Vector3(0, lift, 0));
-    return;
-  }
   // box at scale 1 in the current orientation: core box for scans, plain bounds for meshes
   let b = null;
   if (ex.samples) {
@@ -1037,8 +1124,14 @@ function fitExhibit(ex) {
 // grid of equal slots, rows walk away from the entrance
 function layout() {
   if (!exhibits.length) return;
+  if (siteMode()) { siteLayout(); updateSelection(); return; }
+  for (const e of exhibits) {
+    e.root.quaternion.identity(); e.root.scale.setScalar(1);
+    e.root.visible = true; e.label.visible = showTitles;
+    applyCropEdit(e); applyTint(e);
+  }
   exhibits.forEach(fitExhibit);
-  const slotted = exhibits.filter(e => !e.libraryAsset); // library assets stay where they were put
+  const slotted = exhibits;
   const slot = Math.max(...slotted.map(e => { const s = e.box.getSize(new THREE.Vector3()); return Math.max(s.x, s.z); })) + slotGap;
   const cols = Math.ceil(Math.sqrt(slotted.length));
   slotted.forEach((e, i) => {
@@ -1050,12 +1143,12 @@ function layout() {
   updateSelection();
 }
 
-function worldBox(ex) { return ex.box.clone().translate(ex.root.position); }
+function worldBox(ex) { ex.root.updateMatrixWorld(); return ex.box.clone().applyMatrix4(ex.root.matrixWorld); }
 
 // ---------- selection ----------
 const selBox = new THREE.Box3Helper(new THREE.Box3(), 0xd9442b);
 selBox.visible = false; scene.add(selBox);
-function select(ex) { if (erasing && ex !== selected) endErase(); selected = ex; updateSelection(); renderList(); if (gumOn) setGumball(true); }
+function select(ex) { if (erasing && ex !== selected) endErase(); if (aligning && ex !== aligning.ex) endAlign(); selected = ex; updateSelection(); renderList(); if (gumOn) setGumball(true); siteSelect(); }
 function updateSelection() {
   selBox.visible = !!selected;
   if (selected) selBox.box.copy(worldBox(selected));
@@ -1123,17 +1216,24 @@ function renderList() {
   exhibits.forEach((e, i) => {
     const li = document.createElement('li');
     li.textContent = e.name;
+    if (siteMode()) { // on the site: show / hide, and the scan's colour
+      const vis = document.createElement('input'); vis.type = 'checkbox'; vis.className = 'vis'; vis.checked = e.visible !== false; vis.title = 'show / hide (V)';
+      vis.onclick = ev => { ev.stopPropagation(); setVisible(e, vis.checked); };
+      const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = e.color;
+      li.prepend(vis, sw);
+      if (e.visible === false) li.classList.add('off');
+    }
     const k = document.createElement('span'); k.className = 'k';
-    k.textContent = e.demo ? 'demo · drop your own files to replace' : e.libraryAsset ? ['library', e.libEntry.group].filter(Boolean).join(' · ') : [e.splat && 'splat',
+    k.textContent = e.demo ? 'demo · drop your own files to replace' : [e.splat && 'splat',
       e.stride > 1 && `${fmtN(e.total)} → ${fmtN(Math.ceil(e.total / e.stride))}`].filter(Boolean).join(' · ');
     li.append(k);
-    if (e === selected) li.className = 'sel';
-    if (e === selected && e.libraryAsset) li.append(metaList(e.libEntry.meta));
+    if (e === selected) li.classList.add('sel');
     if (e === selected && e.splat) li.append(cleanPanel(e));
     li.onclick = () => { select(e); flyTo(e); };
     ol.insertBefore(li, ol.querySelector('li.err'));
   });
   $('#exCount').textContent = exhibits.length ? String(exhibits.length) : '';
+  renderSkyOptions();
 }
 
 // ---------- camera: fly controls ----------
@@ -1163,16 +1263,17 @@ function flyTo(ex) {
   speed = Math.max(r, .5);
 }
 function overview() {
+  if (siteMode()) return siteFrame(sitesBox());
   const b = new THREE.Box3(); exhibits.forEach(e => b.union(worldBox(e)));
   const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
   const r = Math.max(s.x, s.z, s.y) / Math.min(camera.aspect, 1);
   animateTo(new THREE.Vector3(c.x, c.y + r * .8, b.max.z + r * .8), c);
   speed = Math.max(r / 6, 1);
 }
-function animateTo(pos, target) {
+function animateTo(pos, target, up = new THREE.Vector3(0, 1, 0)) {
   const fromPos = camera.position.clone();
   const fromQ = camera.quaternion.clone();
-  const m = new THREE.Matrix4().lookAt(pos, target, new THREE.Vector3(0, 1, 0));
+  const m = new THREE.Matrix4().lookAt(pos, target, up);
   const toQ = new THREE.Quaternion().setFromRotationMatrix(m);
   tween = { t: 0, fromPos, pos, fromQ, toQ, target };
 }
@@ -1184,18 +1285,13 @@ const dom = renderer.domElement;
 const pointers = new Map();
 let drag = null, gesture = null, lastTap = null;
 dom.addEventListener('pointerdown', e => {
-  if (gum.dragging || (gum.object && gum.axis !== null)) return; // the gumball has it
+  if (gum.dragging || (gum.object && gum.axis !== null) || tc.dragging || (tc.object && tc.axis !== null)) return; // a gizmo has it
   try { dom.setPointerCapture(e.pointerId); } catch {}
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   stopTween();
   if (pointers.size === 1) {
     drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, button: e.button, moved: false, touch: e.pointerType === 'touch' };
     if (e.button === 0) drag.pivot = orbitPivot(e);
-    // dragging the selected library asset slides it over the floor instead of orbiting
-    if (e.button === 0 && selected?.libraryAsset && hits(e, selected)) { // even when it stands inside a larger exhibit's box
-      const hit = floorHit(e, selected.root.position.y);
-      if (hit) drag.move = hit.sub(selected.root.position);
-    }
   } else if (pointers.size === 2) {
     drag = null;
     const g = twoFinger();
@@ -1208,6 +1304,7 @@ function twoFinger() {
 }
 // orbit around the object under the cursor, else the selected one, else a point ahead
 function orbitPivot(e) {
+  if (siteMode()) return sitePick(e.clientX, e.clientY)?.point || camera.position.clone().addScaledVector(rayFrom(e.clientX, e.clientY).direction, Math.max(speed * 2, 3));
   const ex = pick(e) || selected;
   if (ex) return worldBox(ex).getCenter(new THREE.Vector3());
   return camera.position.clone().addScaledVector(lookDir(), Math.max(speed * 2, 3));
@@ -1225,7 +1322,7 @@ function pan(dx, dy) {
   camera.translateX(-dx * k); camera.translateY(dy * k);
 }
 dom.addEventListener('pointermove', e => {
-  if (!pointers.has(e.pointerId)) { if (erasing) brushAt = { x: e.clientX, y: e.clientY }; return; }
+  if (!pointers.has(e.pointerId)) { if (erasing) brushAt = { x: e.clientX, y: e.clientY }; if (siteMode()) hoverInfo(e); return; }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (gesture && pointers.size >= 2) {
     const g = twoFinger();
@@ -1242,14 +1339,6 @@ dom.addEventListener('pointermove', e => {
   drag.x = e.clientX; drag.y = e.clientY;
   if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > (drag.touch ? 8 : 4)) drag.moved = true;
   if (!drag.moved) return;
-  if (drag.move && selected?.libraryAsset) {
-    const hit = floorHit(e, selected.root.position.y);
-    if (hit) {
-      selected.root.position.set(hit.x - drag.move.x, selected.root.position.y, hit.z - drag.move.z);
-      selected.root.updateMatrixWorld(true); selected.far = undefined; updateSelection();
-    }
-    return;
-  }
   if (drag.button === 0) {
     const k = drag.touch ? .008 : .006;
     orbit(drag.pivot, -dx * k, -dy * k);
@@ -1262,6 +1351,7 @@ function pointerEnd(e) {
   pointers.delete(e.pointerId);
   if (drag && !drag.moved && drag.button === 0 && e.type === 'pointerup') {
     if (erasing) { eraseClick(e.clientX, e.clientY); drag = null; pointers.delete(e.pointerId); return; }
+    if (aligning) { alignClick(e.clientX, e.clientY); drag = null; return; }
     const ex = pick(e);
     select(ex);
     if (drag.touch) {
@@ -1275,15 +1365,21 @@ function pointerEnd(e) {
 }
 dom.addEventListener('pointerup', pointerEnd);
 dom.addEventListener('pointercancel', pointerEnd);
-dom.addEventListener('dblclick', e => { if (erasing) return; const ex = pick(e); if (ex) { select(ex); flyTo(ex); } });
+dom.addEventListener('dblclick', e => {
+  if (erasing || aligning) return;
+  if (siteMode()) { const hit = sitePick(e.clientX, e.clientY); if (hit) flyToPoint(hit.point); return; }
+  const ex = pick(e); if (ex) { select(ex); flyTo(ex); }
+});
 dom.addEventListener('contextmenu', e => e.preventDefault());
 dom.addEventListener('wheel', e => {
   e.preventDefault(); stopTween();
+  if (siteMode()) return siteWheel(e);
   camera.position.addScaledVector(lookDir(), -Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 100) * .004 * speed * speedMul);
 }, { passive: false });
 
 const ray = new THREE.Raycaster();
 function pick(e) {
+  if (siteMode()) return sitePick(e.clientX, e.clientY)?.ex || null;
   ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), camera);
   let best = null, bestD = Infinity; const p = new THREE.Vector3();
   for (const ex of exhibits) {
@@ -1294,17 +1390,6 @@ function pick(e) {
   }
   return best;
 }
-function hits(e, ex) {
-  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), camera);
-  return ray.ray.intersectsBox(worldBox(ex));
-}
-// where the pointer ray meets the horizontal plane at height y (null when looking away from it)
-function floorHit(e, y) {
-  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), camera);
-  const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
-  return p && p.distanceTo(camera.position) < 500 ? p : null;
-}
-
 // ---------- floaters ----------
 // Floaters: loose splats and small clouds hanging in the air around a capture. Two ways to hide them,
 // shown under the selected splat in the list:
@@ -1484,7 +1569,8 @@ const undoStack = [];
 function undoLast() {
   const u = undoStack.pop();
   if (!u || !exhibits.includes(u.ex)) return;
-  if (u.q) { u.ex.pivot.quaternion.copy(u.q); layout(); }
+  if (u.m) { u.m.decompose(u.ex.root.position, u.ex.root.quaternion, u.ex.root.scale); siteMoved(); }
+  else if (u.q) { u.ex.pivot.quaternion.copy(u.q); layout(); if (siteMode()) remember(); }
   else if (u.ex.splat) setErase(u.ex, u.erase);
 }
 
@@ -1495,13 +1581,14 @@ function startErase() {
   if (!selected?.splat) return;
   if (!splatData(selected)) { status('This splat cannot be erased in.'); setTimeout(() => status(''), 4000); return; }
   if (!floatersOn) setFloaters(true); // erased spots are part of the floaters: show them hidden
+  if (aligning) endAlign();
   erasing = true; document.body.classList.add('erasing'); renderList();
-  placeGumball();
+  placeGumball(); siteSelect();
 }
 function endErase() {
   erasing = false; brush.visible = false; brushAt = null;
   document.body.classList.remove('erasing'); renderList();
-  placeGumball();
+  placeGumball(); siteSelect();
 }
 // the nearest visible splat under the cursor, among all splats of the exhibit (floaters are too few to be found otherwise)
 function pickSplat(ex, x, y) {
@@ -1511,6 +1598,8 @@ function pickSplat(ex, x, y) {
   const r0 = ray.ray.clone().applyMatrix4(ex.splat.matrixWorld.clone().invert()), o = r0.origin, dir = r0.direction;
   const tanPx = 7 * 2 * Math.tan(camera.fov / 2 * Math.PI / 180) / innerHeight;
   const rem = ex.cleanRemoved, E = ex.erase, { n, pos, alpha } = d;
+  // on the site, nothing outside the crop (in the file's frame, like the splats)
+  const cc = siteMode() && cropRadius(ex) < NO_CROP ? ex.mid.clone().applyQuaternion(ex.splat.quaternion.clone().invert()) : null, cR2 = cc ? (cropRadius(ex) / ex.splat.scale.x) ** 2 : 0;
   let best = -1, bestT = Infinity;
   for (let i = 0; i < n; i++) {
     if (alpha[i] < 25) continue;
@@ -1520,6 +1609,7 @@ function pickSplat(ex, x, y) {
     const r = t * tanPx;
     if (px * px + py * py + pz * pz - t * t >= r * r) continue;
     if (rem && rem[i]) continue;
+    if (cc && (X - cc.x) ** 2 + (Y - cc.y) ** 2 + (Z - cc.z) ** 2 > cR2) continue;
     let gone = false;
     for (const e of E) if ((X - e[0]) ** 2 + (Y - e[1]) ** 2 + (Z - e[2]) ** 2 < e[3] * e[3]) { gone = true; break; }
     if (gone) continue;
@@ -1555,7 +1645,7 @@ dom.addEventListener('pointerleave', () => { brush.visible = false; brushAt = nu
 // the controls under the selected splat in the list
 function cleanPanel(ex) {
   const d = document.createElement('div'); d.className = 'clean';
-  const info = !floatersOn ? 'floaters shown (switch is off)' : ex.cleaning ? 'removing floaters…' : ex.cleanCount != null ? fmtN(ex.cleanCount) + ' floaters hidden' : '';
+  const info = !floatersOn ? 'floaters shown' : ex.cleaning ? 'removing floaters…' : ex.cleanCount != null ? fmtN(ex.cleanCount) + ' floaters hidden' : '';
   d.innerHTML = `${info ? `<div class="row" style="margin-bottom:6px">${info}</div>` : ''}
     <div class="row"><button class="er ${erasing ? 'on' : ''}" title="X: click floaters to erase them by hand">Erase</button>
     <span title="Radius of the eraser in metres ([ and ] while erasing)">brush</span><input type="number" step="0.05" min="0.01" value="${+brushR.toFixed(brushR < 1 ? 2 : 1)}"><span>m</span>
@@ -1589,14 +1679,14 @@ function setFloaters(on, level = floaterLevel) {
   updateFloatUI(); if (selected) renderList();
 }
 function updateFloatUI() {
-  $('#floatOn').checked = $('#floatOn2').checked = floatersOn;
+  $('#floatOn').checked = $('#floatOn2').checked = !floatersOn; // the switch shows floaters: on = nothing removed
   document.querySelectorAll('#detail [data-level]').forEach(b => b.classList.toggle('on', b.dataset.level === floaterLevel));
   const hidden = exhibits.reduce((a, e) => a + (e.cleanCount || 0), 0);
   $('#floatProg').textContent = cleanPending ? `${cleanPending} to go` : '';
-  $('#floatNote').textContent = !floatersOn ? 'off: the scans as they are' : cleanPending ? `working… ${cleanPending} to go` : hidden ? `${fmtN(hidden)} floaters hidden` : 'on';
+  $('#floatNote').textContent = !floatersOn ? 'on: the scans as they are' : cleanPending ? `working… ${cleanPending} to go` : hidden ? `${fmtN(hidden)} floaters hidden` : 'on';
 }
-$('#floatOn').onchange = e => setFloaters(e.target.checked);
-$('#floatOn2').onchange = e => setFloaters(e.target.checked);
+$('#floatOn').onchange = e => setFloaters(!e.target.checked);
+$('#floatOn2').onchange = e => setFloaters(!e.target.checked);
 document.querySelectorAll('#detail [data-level]').forEach(b => b.onclick = () => setFloaters(true, b.dataset.level));
 updateFloatUI();
 
@@ -1605,10 +1695,12 @@ addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && undoStack.length) { e.preventDefault(); undoLast(); return; }
   if (e.metaKey || e.ctrlKey) return;
   if (e.target.closest?.('#list input')) { if (e.key === 'Escape') e.target.blur(); return; } // typing the brush size
-  if (e.target.closest?.('#library, #publish')) { if (e.key === 'Escape') { toggleLibrary(false); togglePublish(false); } return; } // typing
+  if (e.target.closest?.('#publish')) { if (e.key === 'Escape') togglePublish(false); return; } // typing
+  if (e.target.closest?.('#sel input, #detail select')) { if (e.key === 'Escape') e.target.blur(); return; } // typing a place
   const k = e.key.toLowerCase();
   keys.add(k); if (e.shiftKey) keys.add('shift');
   if ('wasdqe'.includes(k) && k.length === 1) stopTween();
+  if (siteMode() && siteKey(e, k)) return;
   if (e.code === 'Digit1') { speedMul = Math.max(speedMul / 1.5, .05); showSpeed(); }
   if (e.code === 'Digit2') { speedMul = Math.min(speedMul * 1.5, 200); showSpeed(); }
   const i = selected ? exhibits.indexOf(selected) : -1;
@@ -1621,16 +1713,15 @@ addEventListener('keydown', e => {
     case 'b': toggleTheme(); break;
     case 'g': if (e.shiftKey) setGumball(!gumOn); break;
     case 'u': toggleScale(); break;
-    case 'l': if (!$('#bLib').classList.contains('hidden')) toggleLibrary(); break;
   }
-  if (!selected) return;
+  if (!selected || siteMode()) return;
   switch (k) {
     case 'r': turnSelected('turn'); break;
     case 't': turnSelected('tip'); break;
     case 'f': turnSelected('flip'); break;
     case 'x': if (!e.shiftKey && selected.splat) erasing ? endErase() : startErase(); break;
-    case '[': if (erasing) { resizeBrush(1 / 1.25); break; } if (!selected.libraryAsset) { selected.userScale /= 1.25; layout(); } break; // library assets keep real scale
-    case ']': if (erasing) { resizeBrush(1.25); break; } if (!selected.libraryAsset) { selected.userScale *= 1.25; layout(); } break;
+    case '[': if (erasing) { resizeBrush(1 / 1.25); break; } selected.userScale /= 1.25; layout(); break;
+    case ']': if (erasing) { resizeBrush(1.25); break; } selected.userScale *= 1.25; layout(); break;
     case 'delete': case 'backspace': removeExhibit(selected); break;
     case 'escape': if (erasing) endErase(); else select(null); break;
     case 'arrowup': case 'arrowdown':
@@ -1643,13 +1734,12 @@ addEventListener('blur', () => keys.clear());
 
 function disposeTree(obj) { obj.traverse(o => { o.geometry?.dispose?.(); o.dispose?.(); }); }
 function removeExhibit(ex) {
+  siteRemoved(ex);
   scene.remove(ex.root);
-  if (ex.libraryAsset) { ex.label.geometry.dispose(); ex.label.material.map.dispose(); } // geometry is shared with the library cache
-  else disposeTree(ex.root);
+  disposeTree(ex.root);
   exhibits.splice(exhibits.indexOf(ex), 1);
   exhibits.forEach(drawLabel);
   select(null); layout();
-  if (ex.libraryAsset) assignLights();
   if (!exhibits.length) { $('#empty').classList.remove('hidden'); $('#list').classList.add('hidden'); document.body.classList.remove('has-exhibits'); }
 }
 
@@ -1663,9 +1753,9 @@ function toggleScale() {
 }
 $('#bTheme').onclick = toggleTheme;
 $('#bScale').onclick = toggleScale;
-// one menu for all settings, under the toolbar; library, publish and the menu take turns there
+// one menu for all settings, under the toolbar; publish and the menu take turns there
 function toggleMenu(open = $('#detail').classList.contains('folded')) {
-  if (open) { toggleLibrary(false); togglePublish(false); }
+  if (open) togglePublish(false);
   $('#detail').style.top = $('#bar').getBoundingClientRect().bottom + 8 + 'px';
   $('#detail').classList.toggle('folded', !open);
   $('#bMenu').classList.toggle('on', open);
@@ -1673,184 +1763,6 @@ function toggleMenu(open = $('#detail').classList.contains('folded')) {
 $('#bMenu').onclick = () => toggleMenu();
 $('#bAdd').onclick = $('#pick').onclick = () => $('#file').click();
 $('#file').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
-
-// ---------- asset library ----------
-// Prepared GLBs listed in library/index.json -> <collection>/manifest.json. Placed at real scale
-// (metres, y up, origin = insertion point) in front of the camera, and moved by dragging them.
-const LIB_INDEX = 'library/index.json';
-const MAX_ASSET_LIGHTS = 8;   // more lights make every material shader heavier
-const libCache = new Map();   // glb url -> Promise of the loaded scene, cloned for every placement
-let libCollections = [], libEntries = [], libLights = true;
-
-async function initLibrary() {
-  try {
-    const res = await fetch(LIB_INDEX, { cache: 'no-cache' });
-    if (!res.ok) return;
-    const list = await res.json();
-    if (!Array.isArray(list) || !list.length) return;
-    libCollections = list.filter(c => c && c.manifest).map(c => ({ ...c, url: new URL(c.manifest, res.url).href }));
-  } catch (err) { return; } // no library next to the page: no button
-  if (!libCollections.length) return;
-  const sel = $('#libCollection');
-  sel.replaceChildren(...libCollections.map((c, i) => new Option(c.name || c.id || c.manifest, i)));
-  sel.classList.toggle('hidden', libCollections.length < 2);
-  sel.onchange = () => openCollection(+sel.value);
-  $('#bLib').classList.remove('hidden');
-  document.querySelectorAll('.lib-only').forEach(el => el.classList.remove('hidden'));
-}
-
-async function openCollection(i) {
-  const c = libCollections[i];
-  libEntries = []; renderLibrary();
-  if (!c) return;
-  if (!c.entries) {
-    $('#libItems').innerHTML = '<div class="note">Loading…</div>';
-    try {
-      const res = await fetch(c.url, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(res.status);
-      const list = await res.json();
-      c.entries = (Array.isArray(list) ? list : []).filter(a => a && a.file).map(a => ({
-        ...a, name: a.name || a.file, collection: c.name || c.id,
-        url: new URL(a.file, res.url).href, thumbUrl: a.thumb ? new URL(a.thumb, res.url).href : null,
-        text: [a.name, a.file, a.group, flatMeta(a.meta)].join(' ').toLowerCase(),
-      }));
-    } catch (err) { console.warn('library', c.url, err); c.entries = null; $('#libItems').innerHTML = '<div class="note">Could not load this collection.</div>'; return; }
-  }
-  if (+$('#libCollection').value !== i) return; // switched again while loading
-  libEntries = c.entries; renderLibrary();
-}
-const flatMeta = m => m && typeof m === 'object' ? Object.entries(m).map(([k, v]) => k + ' ' + (typeof v === 'object' ? flatMeta(v) : v)).join(' ') : '';
-
-function renderLibrary() {
-  const box = $('#libItems'); box.replaceChildren();
-  const terms = $('#libSearch').value.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = libEntries.filter(a => terms.every(t => a.text.includes(t)));
-  if (!hits.length) { if (libEntries.length) box.innerHTML = '<div class="note">Nothing found.</div>'; return; }
-  const groups = new Map();
-  for (const a of hits) { const g = a.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
-  for (const [g, items] of groups) {
-    if (g) { const h = document.createElement('h2'); h.textContent = g; box.append(h); }
-    for (const a of items) {
-      const row = document.createElement('div'); row.className = 'item'; row.title = a.file;
-      if (a.thumbUrl) { const img = new Image(); img.loading = 'lazy'; img.alt = ''; img.src = a.thumbUrl; img.onerror = () => img.remove(); row.append(img); }
-      const name = document.createElement('span'); name.textContent = a.name; row.append(name);
-      row.onclick = () => placeAsset(a);
-      box.append(row);
-    }
-  }
-}
-
-function toggleLibrary(open = $('#library').classList.contains('hidden')) {
-  if (open) { togglePublish(false); toggleMenu(false); }
-  $('#library').style.top = $('#bar').getBoundingClientRect().bottom + 8 + 'px'; // the bar wraps on phones
-  $('#library').classList.toggle('hidden', !open);
-  $('#bLib').classList.toggle('on', open);
-  if (open && !libEntries.length) openCollection(+$('#libCollection').value || 0);
-  if (open && matchMedia('(pointer: fine)').matches) $('#libSearch').focus();
-  if (!open) document.activeElement?.blur();
-}
-
-// key/value list of free-form manifest meta, objects shown as compact JSON
-function metaList(meta) {
-  const dl = document.createElement('div'); dl.className = 'meta';
-  if (!meta || typeof meta !== 'object') return dl;
-  for (const [k, v] of Object.entries(meta)) {
-    const a = document.createElement('span'), b = document.createElement('span');
-    a.textContent = k; b.textContent = v && typeof v === 'object' ? JSON.stringify(v) : String(v);
-    dl.append(a, b);
-  }
-  return dl;
-}
-
-function loadAsset(url) {
-  if (!libCache.has(url)) {
-    const p = gltf.loadAsync(url).then(g => {
-      g.scene.traverse(o => { if (o.isLight) o.visible = false; }); // lights come from the manifest only
-      return g.scene;
-    });
-    p.catch(() => libCache.delete(url)); // a failed download can be tried again
-    libCache.set(url, p);
-  }
-  return libCache.get(url);
-}
-
-async function placeAsset(a) {
-  status(`Loading ${a.name}…`);
-  let src;
-  try { src = await loadAsset(a.url); }
-  catch (err) { console.error(a.url, err); status(`Could not load ${a.name}.`); setTimeout(() => status(''), 4000); return; }
-  status('');
-  const ex = addLibraryAsset(src, a);
-  const localBox = ex.localBox;
-  // on the floor where the view meets it, but not further than a few metres (then dropped to the floor)
-  const size = localBox.getSize(new THREE.Vector3()), dir = lookDir();
-  const near = Math.max(2, Math.max(size.x, size.y, size.z) * 1.5);
-  const t = dir.y < -.01 ? THREE.MathUtils.clamp(-camera.position.y / dir.y, near, near * 3) : near * 2;
-  const at = camera.position.clone().addScaledVector(dir, t);
-  ex.root.position.set(at.x, 0, at.z);
-  ex.root.updateMatrixWorld(true);
-  showScene();
-  layout(); select(ex); assignLights();
-  if (!matchMedia('(pointer: fine)').matches || matchMedia('(max-width: 640px)').matches) toggleLibrary(false); // give the screen back
-}
-
-function addLibraryAsset(src, a) {
-  const obj = SkeletonUtils.clone(src);
-  const content = new THREE.Group(); content.add(obj);
-  content.updateMatrixWorld(true);
-  const localBox = new THREE.Box3().setFromObject(content);
-  if (localBox.isEmpty()) localBox.set(new THREE.Vector3(-.1, 0, -.1), new THREE.Vector3(.1, .2, .1));
-  addExhibit({ name: a.name, content, localBox, samples: null, libraryAsset: true, libEntry: a });
-  const ex = exhibits.at(-1);
-  ex.root.userData.libraryAsset = obj.userData.libraryAsset = true;
-  ex.lights = makeLights(a.meta?.light, localBox);
-  ex.lights.forEach(l => ex.pivot.add(l));
-  return ex;
-}
-function showScene() {
-  $('#empty').classList.add('hidden');
-  $('#list').classList.remove('hidden');
-  document.body.classList.add('has-exhibits');
-}
-
-// meta.light = { type: "point" | "area", color, intensity, distance?, width?, height?, position?: [x, y, z] (asset space) }
-let rectReady = false;
-function makeLights(spec, box) {
-  if (!spec || typeof spec !== 'object') return [];
-  const color = new THREE.Color(spec.color || '#ffffff');
-  const intensity = Number.isFinite(+spec.intensity) ? +spec.intensity : 5;
-  const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
-  let l;
-  if (spec.type === 'area') {
-    if (!rectReady) { RectAreaLightUniformsLib.init(); rectReady = true; }
-    l = new THREE.RectAreaLight(color, intensity, +spec.width || Math.max(size.x, .1), +spec.height || Math.max(size.z, .1));
-    l.position.set(centre.x, box.min.y, centre.z);
-    l.rotation.x = -Math.PI / 2; // shines down from the underside of the asset
-  } else {
-    l = new THREE.PointLight(color, intensity, +spec.distance || 0, 2);
-    l.position.copy(centre);
-  }
-  if (Array.isArray(spec.position) && spec.position.length === 3) l.position.fromArray(spec.position.map(Number));
-  l.visible = false; // switched on by assignLights
-  return [l];
-}
-
-// the asset lights nearest to the camera, at most MAX_ASSET_LIGHTS, and none when Lights is off
-const lightPos = new THREE.Vector3();
-function assignLights() {
-  const all = exhibits.flatMap(e => e.lights || []);
-  if (!all.length) return;
-  const d = l => l.getWorldPosition(lightPos).distanceToSquared(camera.position);
-  const lit = exhibits.filter(e => e.lights && e.pivot.visible).flatMap(e => e.lights); // hidden beyond the radius: dark too
-  const on = new Set(libLights ? lit.map(l => [l, d(l)]).sort((a, b) => a[1] - b[1]).slice(0, MAX_ASSET_LIGHTS).map(x => x[0]) : []);
-  all.forEach(l => l.visible = on.has(l));
-}
-
-$('#bLib').onclick = () => toggleLibrary();
-$('#libClose').onclick = () => toggleLibrary(false);
-$('#libSearch').oninput = renderLibrary;
-$('#lights').onchange = () => { libLights = $('#lights').checked; assignLights(); };
-if (!window.EXHIBITION_BUNDLE) initLibrary(); // a saved exhibition opened from disk cannot reach the library
 
 // ---------- save / open an exhibition ----------
 // Save packs the scene into a zip: exhibition.html (this viewer) + data/scene.js + every model as data/*.js.
@@ -1884,23 +1796,18 @@ async function sceneState(name) {
     return ids.get(f);
   };
   const scene = { version: 1, name, saved: new Date().toISOString(), exhibits: [], files: [],
-    settings: { floaters: { on: floatersOn, level: floaterLevel }, theme, uniform, slotGap, showTitles, libLights, pointScale: +$('#ptSize').value, pointShape, detailMode,
-      radius: +$('#radius').value, budget: +$('#budget').value },
+    settings: { floaters: { on: floatersOn, level: floaterLevel }, theme, uniform, slotGap, showTitles, pointScale: +$('#ptSize').value, pointShape, detailMode,
+      radius: +$('#radius').value, budget: +$('#budget').value,
+      mode: viewMode, tint, gridOn, sky: sky.name || null, splats: +$('#splats').value, pixel: +$('#pixel').value },
     // mid-flight the view is saved where the flight ends
     camera: tween ? { position: tween.pos.toArray(), look: new THREE.Vector3().subVectors(tween.target, tween.pos).normalize().toArray() }
       : { position: camera.position.toArray(), look: lookDir().toArray() } };
   for (const ex of exhibits) {
-    if (ex.libraryAsset && !ex.file) { // library GLBs go along, a folder on disk cannot reach the library
-      status(`Fetching ${ex.name}…`);
-      const r = await fetch(ex.libEntry.url); if (!r.ok) throw new Error(`${ex.name}: ${r.status}`);
-      ex.file = new File([await r.blob()], ex.libEntry.file.split('/').pop());
-    }
     const sidecars = ex.byName ? [...new Set(ex.byName.values())].filter(f => f !== ex.file && !MAIN_EXT.includes(ext(f.name))) : [];
     scene.exhibits.push({ name: ex.name, file: add(ex.file), sidecars: sidecars.map(add),
       quaternion: ex.pivot.quaternion.toArray(), userScale: ex.userScale, lift: ex.lift,
       ...(ex.splat && { erase: ex.erase.map(e => e.map(v => +v.toFixed(4))) }),
-      ...(ex.libraryAsset && { position: ex.root.position.toArray(),
-        library: { name: ex.libEntry.name, file: ex.libEntry.file, group: ex.libEntry.group, meta: ex.libEntry.meta } }) });
+      ...(ex.site && { site: placementOf(ex) }) });
   }
   scene.files = files.map(f => ({ name: f.name, size: f.size, parts: Math.max(1, Math.ceil(f.size / PART)) }));
   return { scene, files };
@@ -1986,11 +1893,16 @@ async function openExhibition(src) {
     }
     if (st.slotGap !== undefined) { $('#gap').value = st.slotGap; $('#gap').oninput(); }
     if (st.showTitles !== undefined) { $('#titles').checked = st.showTitles; $('#titles').onchange(); }
-    if (st.libLights !== undefined) { $('#lights').checked = st.libLights; libLights = st.libLights; }
     if (st.pointScale !== undefined) { $('#ptSize').value = st.pointScale; $('#ptSize').oninput(); }
     if (st.pointShape) setShape(st.pointShape);
     if (st.detailMode) setMode(st.detailMode);
     if (st.radius !== undefined) { $('#radius').value = st.radius; readRadius(); }
+    if (st.splats !== undefined) { $('#splats').value = st.splats; readSplats(); }
+    if (st.pixel !== undefined) { $('#pixel').value = st.pixel; readPixel(); }
+    if (st.tint !== undefined && !!st.tint !== tint) toggleTint();
+    if (st.gridOn !== undefined) gridOn = !!st.gridOn;
+    if ('sky' in st) wantSky = st.sky || '';
+    if (st.mode) setViewMode(st.mode, false);
     showScene();
     const cache = new Map(); // file index -> File
     const fileAt = async i => {
@@ -2003,26 +1915,19 @@ async function openExhibition(src) {
       }
       const f = new File(chunks, meta.name); cache.set(i, f); return f;
     };
-    const glbs = new Map();
     for (const [n, e] of scene.exhibits.entries()) {
+      if (e.library) continue; // library assets of earlier versions
       try {
         const file = await fileAt(e.file);
-        let ex;
-        if (e.library) {
-          if (!glbs.has(e.file)) glbs.set(e.file, gltf.parseAsync(await file.arrayBuffer(), '').then(g => {
-            g.scene.traverse(o => { if (o.isLight) o.visible = false; }); return g.scene; }));
-          ex = addLibraryAsset(await glbs.get(e.file), { ...e.library });
-          ex.root.position.fromArray(e.position || [0, 0, 0]);
-        } else {
-          const sidecars = await Promise.all((e.sidecars || []).map(fileAt));
-          const { byName, urlFor } = resolver([file, ...sidecars]);
-          ex = await loadFile(file, byName, urlFor, p => status(`Simplifying ${n + 1}/${scene.exhibits.length}: ${file.name} ${Math.round(p * 100)}%`));
-          ex.name = e.name || ex.name;
-          addExhibit(ex); ex = exhibits.at(-1);
-        }
+        const sidecars = await Promise.all((e.sidecars || []).map(fileAt));
+        const { byName, urlFor } = resolver([file, ...sidecars]);
+        let ex = await loadFile(file, byName, urlFor, p => status(`Simplifying ${n + 1}/${scene.exhibits.length}: ${file.name} ${Math.round(p * 100)}%`));
+        ex.name = e.name || ex.name;
+        addExhibit(ex); ex = exhibits.at(-1);
         ex.file = file;
         ex.pivot.quaternion.fromArray(e.quaternion || [0, 0, 0, 1]);
         ex.userScale = e.userScale ?? 1; ex.lift = e.lift ?? 0;
+        if (e.site) applyPlacement(ex, { ...e.site, turn: undefined, flipped: false, erase: undefined });
         if (ex.splat && Array.isArray(e.erase) && e.erase.length) setErase(ex, e.erase.filter(a => Array.isArray(a) && a.length === 4 && a.every(isFinite)));
         if (e.floaters && CLEAN[e.floaters] && !st.floaters) setFloaters(true, e.floaters); // saved by v0.14, per exhibit
         layout();
@@ -2032,8 +1937,7 @@ async function openExhibition(src) {
         $('#list ol').append(li);
       }
     }
-    exhibits.forEach(drawLabel); layout(); assignLights(); status('');
-    if (exhibits.some(e => e.lights?.length)) document.querySelectorAll('#detail .lib-only').forEach(el => el.classList.remove('hidden'));
+    exhibits.forEach(drawLabel); layout(); status('');
     if (introPlay()) {}
     else if (scene.camera) {
       tween = null; camera.position.fromArray(scene.camera.position); setLook(new THREE.Vector3().fromArray(scene.camera.look)); applyCam();
@@ -2086,7 +1990,7 @@ function pagesOf(repo) {
 }
 
 function togglePublish(open = $('#publish').classList.contains('hidden')) {
-  if (open) { toggleLibrary(false); toggleMenu(false); }
+  if (open) toggleMenu(false);
   $('#publish').style.top = $('#bar').getBoundingClientRect().bottom + 8 + 'px';
   $('#publish').classList.toggle('hidden', !open);
   $('#bPublish').classList.toggle('on', open);
@@ -2392,7 +2296,7 @@ function readBudget() {
 $('#budget').oninput = readBudget;
 $('#budget').onchange = reimport;
 let showTitles = true;
-$('#titles').onchange = () => { showTitles = $('#titles').checked; exhibits.forEach(e => e.label.visible = showTitles && !e.libraryAsset); };
+$('#titles').onchange = () => { showTitles = $('#titles').checked; exhibits.forEach(e => e.label.visible = showTitles && !siteMode()); };
 $('#gap').oninput = () => { slotGap = +$('#gap').value; $('#gapOut').textContent = slotGap + ' m'; layout(); };
 const setMode = m => { detailMode = m; $('#mSimplify').classList.toggle('on', m === 'simplify'); $('#mHide').classList.toggle('on', m === 'hide'); exhibits.forEach(e => e.far = undefined); };
 $('#mSimplify').onclick = () => setMode('simplify');
@@ -2408,7 +2312,6 @@ function updateDetail() {
     ex.pivot.visible = !(far && detailMode === 'hide');
     setLow(ex, far && detailMode === 'simplify');
   }
-  assignLights();
 }
 // ---------- point style ----------
 // size multiplier and square/round dots for point clouds (splats and meshes are not affected)
@@ -2444,7 +2347,7 @@ function setLow(ex, low) {
       const n = o.geometry.attributes.position.count;
       o.geometry.setDrawRange(0, low ? Math.ceil(n * LOW_POINTS) : Infinity);
       o.userData.low = low; stylePoints(o);
-    } else if (o.isMesh && o !== ex.splat && !ex.libraryAsset) {
+    } else if (o.isMesh && o !== ex.splat) {
       o.userData.full ??= o.geometry;
       if (low && o.userData.low === undefined) o.userData.low = decimate(o);
       o.geometry = low && o.userData.low ? o.userData.low : o.userData.full;
@@ -2472,6 +2375,805 @@ function decimate(mesh) {
     return merged;
   } catch (err) { console.warn('decimate', err); return null; }
 }
+
+// ---------- site mode ----------
+// The Site switch shows the same exhibits at real size, each in its real place: several scans of one place,
+// aligned into one site. Each exhibit keeps its place on the site in ex.site (p = where the centre of the scan is,
+// q = its turn, s = its scale), remembered by file name on this device and saved with the exhibition.
+// The exhibit's own turn (pivot: flip, tip) is shared by both modes; the gallery grid only applies in Exhibition.
+const DEG = Math.PI / 180;
+const fmtM = m => m === Infinity ? 'everywhere' : m < 10 ? m.toFixed(1) + ' m' : Math.round(m) + ' m';
+const flash = (msg, ms = 3500) => { status(msg); setTimeout(() => { if ($('#status').textContent === msg) status(''); }, ms); };
+const PALETTE = ['#e4572e', '#29a3a3', '#f3a712', '#7a5cff', '#6aaa3a', '#e83f8c', '#3b8bd9', '#b5651d', '#00b386', '#c9a227', '#8e44ad', '#d35400'];
+const SITE_KEY = 'siteViewer.layout'; // the site viewer's own key: alignments made there carry over
+const NO_CROP = 1e6;
+let worldVersion = 0;                 // bumped whenever an exhibit moves on the site
+const scanBase = ex => ex.name.replace(/\.[^.]+$/, '');
+const siteOnes = (list = exhibits) => list;
+
+// the scan's centre (median of its points, so the far dome Scaniverse adds does not pull it away) and its crop:
+// a sphere around that centre; outside it nothing is drawn, picked or counted. Both in the exhibit's own frame.
+function siteGeom(ex) {
+  if (ex.mid) return;
+  const s = ex.samplesFile ?? ex.samples;
+  if (s && s.length >= 30) {
+    const every = 3 * Math.max(1, Math.floor(s.length / 3 / 20000));
+    const med = k => { const a = []; for (let i = k; i < s.length; i += every) a.push(s[i]); a.sort((x, y) => x - y); return a[a.length >> 1] ?? 0; };
+    ex.mid = new THREE.Vector3(med(0), med(1), med(2));
+    const r = []; for (let i = 0; i < s.length; i += every) r.push(Math.hypot(s[i] - ex.mid.x, s[i + 1] - ex.mid.y, s[i + 2] - ex.mid.z));
+    r.sort((a, b) => a - b);
+    // the capture itself sits within about twice the median distance; the dome is a shell much farther out
+    ex.autoCrop = ex.splat ? THREE.MathUtils.clamp(2 * (r[r.length >> 1] || 5), 6, 30) : NO_CROP;
+  } else { ex.mid = ex.localBox.getCenter(new THREE.Vector3()); ex.autoCrop = NO_CROP; }
+}
+const cropRadius = ex => !ex.splat || ex.crop === 0 ? NO_CROP : (ex.crop ?? ex.autoCrop);
+// the points of the scan inside its crop (floaters and erased spots are already out of ex.samples)
+function siteLocal(ex) {
+  siteGeom(ex);
+  const s = ex.samples, R = cropRadius(ex);
+  if (ex.sl?.s === s && ex.sl.R === R) return ex.sl.pts;
+  let pts = new Float32Array(0);
+  if (s) {
+    const m = ex.mid, R2 = R * R, keep = [];
+    for (let i = 0; i < s.length; i += 3) {
+      const dx = s[i] - m.x, dy = s[i + 1] - m.y, dz = s[i + 2] - m.z;
+      if (dx * dx + dy * dy + dz * dz <= R2) keep.push(s[i], s[i + 1], s[i + 2]);
+    }
+    pts = new Float32Array(keep);
+  }
+  ex.sl = { s, R, pts };
+  return pts;
+}
+// box of the scan around its centre, in the frame of its place on the site (percentiles, so loose splats do not count)
+function siteBox(ex) {
+  const pts = siteLocal(ex), q = ex.pivot.quaternion, key = q.toArray().map(v => v.toFixed(4)).join();
+  if (ex.sb?.pts === pts && ex.sb.key === key) return ex.sb.box.clone();
+  const mq = ex.mid.clone().applyQuaternion(q);
+  let box;
+  if (pts.length >= 30) {
+    const every = 3 * Math.max(1, Math.floor(pts.length / 3 / 20000)), ax = [[], [], []], v = new THREE.Vector3();
+    for (let i = 0; i < pts.length; i += every) { v.set(pts[i], pts[i + 1], pts[i + 2]).applyQuaternion(q).sub(mq); ax[0].push(v.x); ax[1].push(v.y); ax[2].push(v.z); }
+    const pc = (a, p) => a[Math.min(a.length - 1, Math.floor(p * a.length))];
+    ax.forEach(a => a.sort((x, y) => x - y));
+    box = new THREE.Box3(new THREE.Vector3(pc(ax[0], .02), pc(ax[1], .02), pc(ax[2], .02)), new THREE.Vector3(pc(ax[0], .98), pc(ax[1], .98), pc(ax[2], .98)));
+  } else box = ex.localBox.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q)).translate(mq.negate());
+  ex.sb = { pts, key, box };
+  return box.clone();
+}
+// the same points on the site, cached until something moves
+function siteWorld(ex) {
+  const pts = siteLocal(ex);
+  if (ex.sw?.v === worldVersion && ex.sw.pts === pts) return ex.sw.w;
+  ex.root.updateMatrixWorld(true);
+  const m = ex.content.matrixWorld.elements, w = new Float32Array(pts.length);
+  for (let i = 0; i < pts.length; i += 3) {
+    const x = pts[i], y = pts[i + 1], z = pts[i + 2];
+    w[i] = m[0] * x + m[4] * y + m[8] * z + m[12];
+    w[i + 1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+    w[i + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+  }
+  ex.sw = { v: worldVersion, pts, w };
+  return w;
+}
+// splats each sample stands for, for the coverage map
+const sampleWeight = ex => { const n = (ex.samplesFile ?? ex.samples)?.length / 3; return n ? (ex.splat?.numSplats || n * (ex.stride || 1)) / n : 1; };
+function sitesBox(list = siteOnes().filter(e => e.visible !== false)) {
+  const b = new THREE.Box3(); list.forEach(e => e.box && b.union(worldBox(e))); return b;
+}
+
+// ---------- site: places ----------
+function storedLayout() { try { return JSON.parse(localStorage.getItem(SITE_KEY) || '{}'); } catch { return {}; } }
+const pendingLayout = new Map(); // from a dropped .json, for scans that are not loaded yet
+const isIdentity = q => Math.abs(q.w) > .99999;
+// a place as saved (the site viewer's format, plus `turn`: the exhibit's own turn)
+function applyPlacement(ex, p) {
+  ex.site = { p: new THREE.Vector3().fromArray(p.position || [0, 0, 0]), q: new THREE.Quaternion().fromArray(p.quaternion || [0, 0, 0, 1]).normalize(), s: +p.scale || 1 };
+  if (isIdentity(ex.pivot.quaternion)) {
+    if (Array.isArray(p.turn) && p.turn.length === 4) ex.pivot.quaternion.fromArray(p.turn).normalize();
+    else if (p.flipped) ex.pivot.quaternion.set(1, 0, 0, 0); // the site viewer flipped a scan back to its file's own frame
+  }
+  if (p.crop !== undefined) ex.crop = p.crop ?? undefined;
+  if (p.color) ex.color = p.color;
+  if (p.visible !== undefined) ex.visible = p.visible;
+  if (ex.splat && Array.isArray(p.erase) && p.erase.length && !ex.erase.length)
+    setErase(ex, p.erase.filter(e => Array.isArray(e) && e.length === 4 && e.every(isFinite)));
+}
+function placementOf(ex) {
+  const s = ex.site;
+  return { position: s.p.toArray().map(v => +v.toFixed(4)), quaternion: s.q.toArray().map(v => +v.toFixed(6)), scale: +s.s.toFixed(5),
+    turn: ex.pivot.quaternion.toArray().map(v => +v.toFixed(6)), crop: ex.crop ?? null, color: ex.color, visible: ex.visible !== false,
+    erase: (ex.erase || []).map(e => e.map(v => +v.toFixed(3))) };
+}
+// a scan with no place yet: the one remembered for its name, else next to the others, standing on the ground
+function sitePlace(ex) {
+  if (ex.site) return;
+  const saved = pendingLayout.get(ex.name) || storedLayout()[ex.name];
+  if (saved) { pendingLayout.delete(ex.name); applyPlacement(ex, saved); return; }
+  const b = sitesBox(siteOnes().filter(e => e !== ex && e.site)), s = siteBox(ex).getSize(new THREE.Vector3());
+  ex.site = { p: new THREE.Vector3(b.isEmpty() ? 0 : b.max.x + 2 + s.x / 2, s.y / 2, b.isEmpty() ? 0 : (b.min.z + b.max.z) / 2), q: new THREE.Quaternion(), s: 1 };
+}
+let storeTimer;
+function remember() {
+  clearTimeout(storeTimer);
+  storeTimer = setTimeout(() => {
+    try { const all = storedLayout(); siteOnes().forEach(e => { if (e.site) all[e.name] = placementOf(e); }); localStorage.setItem(SITE_KEY, JSON.stringify(all)); } catch {}
+  }, 400);
+}
+function siteLayout() {
+  for (const ex of exhibits) {
+    siteGeom(ex); sitePlace(ex);
+    ex.pivot.scale.setScalar(1);
+    ex.pivot.position.copy(ex.mid).applyQuaternion(ex.pivot.quaternion).negate();
+    ex.box = siteBox(ex);
+    ex.root.position.copy(ex.site.p); ex.root.quaternion.copy(ex.site.q); ex.root.scale.setScalar(ex.site.s);
+    ex.root.visible = ex.visible !== false;
+    ex.label.visible = false;
+    ex.root.updateMatrixWorld(true);
+    applyCropEdit(ex); applyTint(ex);
+  }
+  worldVersion++;
+}
+// something moved on the site: its place, the fields, the coverage follow
+function siteMoved(dirty = true) {
+  if (!siteMode()) return;
+  for (const ex of siteOnes()) {
+    if (!ex.site) continue;
+    ex.site.p.copy(ex.root.position); ex.site.q.copy(ex.root.quaternion); ex.site.s = ex.root.scale.x;
+    ex.root.visible = ex.visible !== false; ex.root.updateMatrixWorld(true);
+  }
+  worldVersion++;
+  updateSelection(); fillFields();
+  if (dirty) remember();
+  if (coverage.on) scheduleCoverage();
+}
+function pushSiteUndo(ex) { ex.root.updateMatrix(); undoStack.push({ ex, m: ex.root.matrix.clone() }); if (undoStack.length > 200) undoStack.shift(); }
+function setVisible(ex, v) { ex.visible = v; siteMoved(); renderList(); if (coverage.on) scheduleCoverage(); }
+
+// crop: an erasing sphere turned inside out, under the splat, in the file's own frame; only on the site
+function applyCropEdit(ex) {
+  if (!ex.splat) return;
+  siteGeom(ex);
+  const R = cropRadius(ex), on = siteMode() && R < NO_CROP;
+  if (!ex.cropEdit && !on) return;
+  if (!ex.cropEdit) {
+    ex.cropEdit = new SplatEdit({ rgbaBlendMode: SplatEditRgbaBlendMode.MULTIPLY, softEdge: .5 });
+    ex.cropSdf = new SplatEditSdf({ type: SplatEditSdfType.SPHERE, invert: true, opacity: 0 });
+    ex.cropEdit.add(ex.cropSdf); ex.splat.add(ex.cropEdit);
+  }
+  ex.cropSdf.position.copy(ex.mid).applyQuaternion(ex.splat.quaternion.clone().invert());
+  ex.cropSdf.radius = R / ex.splat.scale.x;
+  ex.cropEdit.visible = on;
+}
+// one colour per scan, to see seams and overlaps
+let tint = false;
+function applyTint(ex) {
+  if (!ex.splat) return;
+  const c = tint && siteMode() ? new THREE.Color(ex.color).lerp(new THREE.Color(1, 1, 1), .35) : new THREE.Color(1, 1, 1);
+  if (!ex.splat.recolor?.equals?.(c)) ex.splat.recolor = c;
+}
+function toggleTint() { tint = !tint; exhibits.forEach(applyTint); $('#tintOn').checked = tint; }
+$('#tintOn').onchange = toggleTint;
+// the grid on the ground: off under the coverage map and behind a sky (it is drawn opaque, it would cut through)
+let gridOn = true;
+function showGrid() { if (grid) grid.visible = !siteMode() || (gridOn && !coverage.on); $('#gridOn').checked = gridOn; }
+$('#gridOn').onchange = e => { gridOn = e.target.checked; showGrid(); };
+
+// ---------- site: the mode switch ----------
+const MODE_KEY = 'gaussianExhibition.mode';
+function siteAdded(ex) {
+  ex.visible ??= true;
+  const used = new Set(siteOnes().filter(e => e !== ex).map(e => e.color));
+  ex.color ??= PALETTE.find(c => !used.has(c)) || PALETTE[exhibits.length % PALETTE.length];
+  if (siteMode()) wantSkyCheck(ex);
+}
+function setViewMode(m, frame = true) {
+  m = m === 'site' ? 'site' : 'exhibition';
+  const changed = m !== viewMode;
+  viewMode = m;
+  try { localStorage.setItem(MODE_KEY, m); } catch {}
+  document.body.classList.toggle('mode-site', m === 'site');
+  $('#mExh').classList.toggle('on', m !== 'site'); $('#mSite').classList.toggle('on', m === 'site');
+  $('#listTitle').textContent = m === 'site' ? 'Site' : 'Exhibition';
+  if (!changed) return;
+  if (erasing) endErase();
+  if (aligning) endAlign();
+  if (coverage.on) toggleCoverage();
+  if (m === 'site' && gumOn) setGumball(false);
+  stopTween();
+  layout(); showGrid();
+  if (m === 'site') siteOnes().forEach(wantSkyCheck);
+  if (sky.root) sky.root.visible = m === 'site';
+  exhibits.forEach(e => e.far = undefined);
+  select(selected);
+  if (frame && exhibits.length) overview();
+}
+$('#mExh').onclick = () => setViewMode('exhibition');
+$('#mSite').onclick = () => setViewMode('site');
+
+// ---------- site: camera ----------
+function siteFrame(box) {
+  if (box.isEmpty()) return;
+  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  const r = Math.max(s.x, s.z, s.y * 2) / Math.min(camera.aspect, 1);
+  animateTo(new THREE.Vector3(c.x, c.y + r * .7, c.z + r * .9), c);
+  speed = Math.max(r / 10, 1);
+}
+function topView() {
+  const b = sitesBox(); if (b.isEmpty()) return;
+  const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+  const span = Math.max(s.x / camera.aspect, s.z) * 1.15;
+  const h = span / 2 / Math.tan(camera.fov / 2 * DEG) + b.max.y - c.y;
+  // pitch just short of -90°, so yaw (north up = -z) stays defined
+  animateTo(new THREE.Vector3(c.x, c.y + h, c.z + h * .002), c, new THREE.Vector3(0, 0, -1));
+  speed = Math.max(span / 10, 1);
+}
+function flyToPoint(p) {
+  const dist = Math.max(2, camera.position.distanceTo(p) * .35);
+  animateTo(p.clone().addScaledVector(lookDir(), -dist), p); speed = Math.max(dist / 3, .5);
+}
+$('#bTop').onclick = topView;
+// picking on the sampled points of the scans (splats have no surface to hit)
+const PICK_PX = 7;
+function rayFrom(x, y) {
+  const r = dom.getBoundingClientRect(), rc = new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1), camera);
+  return rc.ray;
+}
+function sitePick(x, y, filter = () => true) {
+  const ray = rayFrom(x, y), o = ray.origin, d = ray.direction, hitP = new THREE.Vector3();
+  const tanPx = PICK_PX * 2 * Math.tan(camera.fov / 2 * DEG) / dom.clientHeight;
+  let best = null, bestT = Infinity;
+  for (const ex of siteOnes()) {
+    if (ex.visible === false || !ex.root.visible || !filter(ex)) continue;
+    const w = siteWorld(ex);
+    if (!w.length) { // a mesh: its box
+      if (ray.intersectBox(worldBox(ex), hitP)) { const t = hitP.distanceTo(o); if (t < bestT) { bestT = t; best = { ex, point: hitP.clone() }; } }
+      continue;
+    }
+    for (let i = 0; i < w.length; i += 3) {
+      const px = w[i] - o.x, py = w[i + 1] - o.y, pz = w[i + 2] - o.z, t = px * d.x + py * d.y + pz * d.z;
+      if (t <= camera.near || t >= bestT) continue;
+      const r = t * tanPx;
+      if (px * px + py * py + pz * pz - t * t < r * r) { bestT = t; best = { ex, point: new THREE.Vector3(w[i], w[i + 1], w[i + 2]) }; }
+    }
+  }
+  return best && { ...best, t: bestT };
+}
+let wheelPick = null; // one pick per wheel gesture, not per event
+function siteWheel(e) {
+  const now = performance.now();
+  if (!wheelPick || now - wheelPick.time > 200 || Math.hypot(e.clientX - wheelPick.x, e.clientY - wheelPick.y) > 4)
+    wheelPick = { hit: sitePick(e.clientX, e.clientY), x: e.clientX, y: e.clientY, time: now };
+  else wheelPick.time = now;
+  const dist = wheelPick.hit ? wheelPick.hit.point.distanceTo(camera.position) : speed * 4;
+  const step = THREE.MathUtils.clamp(-e.deltaY, -200, 200) / 100 * dist * .15;
+  camera.position.addScaledVector(rayFrom(e.clientX, e.clientY).direction, Math.min(step, dist * .8));
+}
+
+// ---------- site: the selected scan ----------
+const tc = new TransformControls(camera, dom);
+tc.setSize(.9); scene.add(tc.getHelper());
+tc.addEventListener('dragging-changed', e => { if (e.value && selected) pushSiteUndo(selected); if (!e.value) remember(); });
+tc.addEventListener('objectChange', () => siteMoved());
+function setGizmo(mode) {
+  tc.setMode(mode);
+  tc.showX = tc.showZ = mode === 'translate'; tc.showY = true; // scans from a phone are level: turning is only around the vertical
+  $('#gMove').classList.toggle('on', mode === 'translate'); $('#gTurn').classList.toggle('on', mode === 'rotate');
+}
+setGizmo('translate');
+function siteSelect() {
+  const s = siteMode() ? selected : null;
+  if (s && !erasing && !aligning) tc.attach(s.root); else tc.detach();
+  $('#sel').classList.toggle('hidden', !s);
+  if (s) { $('#selName').textContent = scanBase(s); $('#selName').style.color = s.color; fillFields(); }
+}
+const F = ['px', 'py', 'pz', 'ry', 'rx', 'rz', 'sc'];
+function fillFields() {
+  const s = selected;
+  if (!siteMode() || !s || !s.site) return;
+  const r = s.root, e = new THREE.Euler().setFromQuaternion(r.quaternion, 'YXZ');
+  const vals = { px: r.position.x, py: r.position.y, pz: r.position.z, ry: e.y / DEG, rx: e.x / DEG, rz: e.z / DEG, sc: r.scale.x };
+  for (const k of F) { const el = $('#' + k); if (document.activeElement !== el) el.value = +vals[k].toFixed(k === 'sc' ? 4 : k[0] === 'r' ? 2 : 3); }
+  siteGeom(s);
+  if (document.activeElement !== $('#cr')) $('#cr').value = s.splat ? +(s.crop ?? s.autoCrop).toFixed(1) : '';
+  $('#cr').disabled = !s.splat;
+  $('#bCropAuto').disabled = s.crop === undefined;
+}
+$('#cr').addEventListener('input', () => {
+  const v = parseFloat($('#cr').value);
+  if (!selected?.splat || !isFinite(v) || v < 0) return;
+  selected.crop = v; layout(); siteMoved();
+});
+$('#bCropAuto').onclick = () => { if (!selected) return; selected.crop = undefined; layout(); siteMoved(); };
+for (const k of F) {
+  $('#' + k).addEventListener('focus', () => selected && pushSiteUndo(selected));
+  $('#' + k).addEventListener('input', () => {
+    if (!selected) return;
+    const v = Object.fromEntries(F.map(k => [k, parseFloat($('#' + k).value)]));
+    if (F.some(k => !isFinite(v[k]))) return;
+    const r = selected.root;
+    r.position.set(v.px, v.py, v.pz);
+    r.quaternion.setFromEuler(new THREE.Euler(v.rx * DEG, v.ry * DEG, v.rz * DEG, 'YXZ'));
+    r.scale.setScalar(Math.max(.01, v.sc));
+    siteMoved();
+  });
+}
+$('#gMove').onclick = () => setGizmo('translate');
+$('#gTurn').onclick = () => setGizmo('rotate');
+$('#bLevel').onclick = () => {
+  if (!selected) return; pushSiteUndo(selected);
+  const e = new THREE.Euler().setFromQuaternion(selected.root.quaternion, 'YXZ');
+  selected.root.quaternion.setFromEuler(new THREE.Euler(0, e.y, 0, 'YXZ')); siteMoved();
+};
+$('#bFlip').onclick = () => { if (selected) { turnSelected('flip'); remember(); } };
+$('#bGround').onclick = () => selected && putOnGround(selected);
+$('#bFly').onclick = () => selected && flyTo(selected);
+$('#bRemove').onclick = () => selected && removeExhibit(selected);
+function putOnGround(ex) {
+  pushSiteUndo(ex);
+  const w = siteWorld(ex), ys = [];
+  if (w.length) { for (let i = 1; i < w.length; i += 3 * Math.max(1, Math.floor(w.length / 3 / 20000))) ys.push(w[i]); ys.sort((a, b) => a - b); }
+  ex.root.position.y -= w.length ? ys[Math.floor(ys.length * .02)] || 0 : worldBox(ex).min.y;
+  siteMoved();
+}
+function siteRemoved(ex) {
+  if (aligning?.ex === ex) endAlign();
+  if (sky.name === ex.name) { wantSky = ''; setSky(''); }
+}
+
+// ---------- site: keys ----------
+// true when the key was for the site (the rest is shared with the exhibition: n p o h b 1 2, Shift+X)
+function siteKey(e, k) {
+  const s = selected;
+  const nudge = e.shiftKey ? .5 : e.altKey ? .01 : .05;
+  const mv = v => { if (!s) return true; e.preventDefault(); if (!e.repeat) pushSiteUndo(s); s.root.position.add(v); siteMoved(); return true; };
+  const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  switch (e.key) {
+    case 'ArrowUp': return mv(fwd.multiplyScalar(nudge));
+    case 'ArrowDown': return mv(fwd.multiplyScalar(-nudge));
+    case 'ArrowLeft': return mv(right.multiplyScalar(-nudge));
+    case 'ArrowRight': return mv(right.multiplyScalar(nudge));
+    case 'PageUp': return mv(new THREE.Vector3(0, nudge, 0));
+    case 'PageDown': return mv(new THREE.Vector3(0, -nudge, 0));
+    case ',': case '<': case '.': case '>': {
+      if (!s) return true; if (!e.repeat) pushSiteUndo(s);
+      const a = (k === ',' || k === '<' ? 1 : -1) * (e.shiftKey ? 5 : .5) * DEG;
+      s.root.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a)); siteMoved(); return true;
+    }
+    case 'Escape': if (erasing) endErase(); else if (aligning) endAlign(); else select(null); return true;
+    case '[': if (erasing) resizeBrush(1 / 1.25); return true;
+    case ']': if (erasing) resizeBrush(1.25); return true;
+    case 'Delete': case 'Backspace': if (s) removeExhibit(s); return true;
+  }
+  switch (k) {
+    case 't': topView(); return true;
+    case 'c': toggleCoverage(); return true;
+    case 'k': toggleTint(); return true;
+    case 'm': setGizmo('translate'); return true;
+    case 'r': setGizmo('rotate'); return true;
+    case 'f': if (s) $('#bFlip').click(); return true;
+    case 'g': if (e.shiftKey) { gridOn = !gridOn; showGrid(); } else if (s) putOnGround(s); return true;
+    case 'v': if (s) setVisible(s, s.visible === false); return true;
+    case 'x': if (e.shiftKey) return false; if (s?.splat) erasing ? endErase() : startErase(); return true;
+    case 'u': return true; // exhibition only
+  }
+  return false;
+}
+
+// ---------- site: align by point pairs ----------
+// Click a spot on the scan being moved, then the same spot on any other scan; repeat.
+// Level (default): turn around the vertical + move, 1 pair = move only, 2+ pairs = turn too.
+// Not level: full rotation from 3+ pairs (Horn's quaternion method). Scale optional.
+let aligning = null;
+const markA = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 11, sizeAttenuation: false, color: 0xd9442b, depthTest: false }));
+const markB = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 11, sizeAttenuation: false, color: 0xffffff, depthTest: false }));
+const links = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false }));
+for (const o of [markA, markB, links]) { o.renderOrder = 999; o.frustumCulled = false; scene.add(o); }
+function startAlign() {
+  if (!selected) return;
+  if (erasing) endErase();
+  if (siteOnes().filter(e => e.visible !== false).length < 2) { flash('Show at least two scans to align one to another.'); return; }
+  aligning = { ex: selected, pairs: [], a: null };
+  $('#align').classList.remove('hidden'); $('#alMoving').textContent = scanBase(selected);
+  $('#alMoving').style.color = selected.color; $('#bAlign').classList.add('on');
+  tc.detach();
+  renderAlign();
+}
+function endAlign() {
+  aligning = null;
+  $('#align').classList.add('hidden'); $('#bAlign').classList.remove('on');
+  siteSelect(); drawMarks();
+}
+function alignClick(x, y) {
+  const al = aligning, mov = al.ex;
+  if (!al.a) {
+    const hit = sitePick(x, y, e => e === mov);
+    if (!hit) return flash(`Click on ${scanBase(mov)} (the scan you are moving).`);
+    mov.root.updateMatrixWorld(true); al.a = mov.root.worldToLocal(hit.point.clone()); // follows the scan when it moves
+  } else {
+    const hit = sitePick(x, y, e => e !== mov);
+    if (!hit) return flash('Now click the same spot on another scan.');
+    al.pairs.push({ a: al.a, b: hit.point, ref: hit.ex }); al.a = null;
+  }
+  renderAlign();
+}
+function pairWorld(p) { aligning.ex.root.updateMatrixWorld(true); return { a: aligning.ex.root.localToWorld(p.a.clone()), b: p.b }; }
+function renderAlign() {
+  const al = aligning; if (!al) return;
+  const level = $('#alLevel').checked, need = level ? 1 : 3, n = al.pairs.length;
+  $('#alStep').textContent = al.a ? `Point ${n + 1}: now the same spot on another scan` : `Point ${n + 1}: click a sharp spot on this scan (a corner, a post, a window edge)`;
+  const ol = $('#alPairs'); ol.innerHTML = '';
+  al.pairs.forEach(p => {
+    const w = pairWorld(p), li = document.createElement('li');
+    li.textContent = `↔ ${scanBase(p.ref)} · ${(w.a.distanceTo(w.b) * 100).toFixed(0)} cm apart`;
+    ol.append(li);
+  });
+  $('#alApply').disabled = n < need;
+  $('#alNote').textContent = n < need ? (level ? '1 pair moves the scan, 2 or more also turn it. Spread them out.' : 'Without “keep level”: at least 3 pairs, not in one line.') :
+    `${n} pair${n === 1 ? '' : 's'}${level && n === 1 ? ': moves only, add another pair to turn as well' : ''}.`;
+  drawMarks();
+}
+function drawMarks() {
+  const A = [], B = [], L = [];
+  if (aligning) {
+    for (const p of aligning.pairs) { const w = pairWorld(p); A.push(...w.a.toArray()); B.push(...w.b.toArray()); L.push(...w.a.toArray(), ...w.b.toArray()); }
+    if (aligning.a) { aligning.ex.root.updateMatrixWorld(true); A.push(...aligning.ex.root.localToWorld(aligning.a.clone()).toArray()); }
+  }
+  markA.geometry.setAttribute('position', new THREE.Float32BufferAttribute(A, 3));
+  markB.geometry.setAttribute('position', new THREE.Float32BufferAttribute(B, 3));
+  links.geometry.setAttribute('position', new THREE.Float32BufferAttribute(L, 3));
+}
+function solve(pairs, level, withScale) {
+  const W = pairs.map(pairWorld), n = W.length;
+  const ca = new THREE.Vector3(), cb = new THREE.Vector3();
+  W.forEach(w => { ca.add(w.a); cb.add(w.b); }); ca.divideScalar(n); cb.divideScalar(n);
+  const A = W.map(w => w.a.clone().sub(ca)), B = W.map(w => w.b.clone().sub(cb));
+  let q = new THREE.Quaternion();
+  if (level) {
+    if (n >= 2) {
+      // best turn around y: b ≈ Ry(θ)·a, with Ry: x' = x cosθ + z sinθ, z' = −x sinθ + z cosθ
+      let sc = 0, ss = 0;
+      for (let i = 0; i < n; i++) { sc += B[i].x * A[i].x + B[i].z * A[i].z; ss += B[i].x * A[i].z - B[i].z * A[i].x; }
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(ss, sc));
+    }
+  } else q = hornRotation(A, B);
+  let s = 1;
+  if (withScale && n >= 2) {
+    let num = 0, den = 0;
+    for (let i = 0; i < n; i++) { const ra = A[i].clone().applyQuaternion(q); num += B[i].dot(ra); den += A[i].lengthSq(); }
+    if (den > 1e-9 && num > 0) s = num / den;
+  }
+  // T(x) = s·R·(x − ca) + cb
+  return new THREE.Matrix4().makeTranslation(cb.x, cb.y, cb.z)
+    .multiply(new THREE.Matrix4().makeRotationFromQuaternion(q))
+    .multiply(new THREE.Matrix4().makeScale(s, s, s))
+    .multiply(new THREE.Matrix4().makeTranslation(-ca.x, -ca.y, -ca.z));
+}
+// rotation that best maps points A onto B (both centred): largest eigenvector of Horn's 4×4 matrix
+function hornRotation(A, B) {
+  let Sxx = 0, Sxy = 0, Sxz = 0, Syx = 0, Syy = 0, Syz = 0, Szx = 0, Szy = 0, Szz = 0;
+  for (let i = 0; i < A.length; i++) {
+    const a = A[i], b = B[i];
+    Sxx += a.x * b.x; Sxy += a.x * b.y; Sxz += a.x * b.z;
+    Syx += a.y * b.x; Syy += a.y * b.y; Syz += a.y * b.z;
+    Szx += a.z * b.x; Szy += a.z * b.y; Szz += a.z * b.z;
+  }
+  const N = [
+    [Sxx + Syy + Szz, Syz - Szy, Szx - Sxz, Sxy - Syx],
+    [Syz - Szy, Sxx - Syy - Szz, Sxy + Syx, Szx + Sxz],
+    [Szx - Sxz, Sxy + Syx, -Sxx + Syy - Szz, Syz + Szy],
+    [Sxy - Syx, Szx + Sxz, Syz + Szy, -Sxx - Syy + Szz]];
+  const { vec } = jacobiMax(N);
+  return new THREE.Quaternion(vec[1], vec[2], vec[3], vec[0]).normalize();
+}
+function jacobiMax(S) {
+  const n = 4, a = S.map(r => r.slice()), v = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+  for (let sweep = 0; sweep < 50; sweep++) {
+    let off = 0;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += a[p][q] * a[p][q];
+    if (off < 1e-18) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(a[p][q]) < 1e-15) continue;
+      const th = (a[q][q] - a[p][p]) / (2 * a[p][q]);
+      const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
+      for (let k = 0; k < n; k++) { const vkp = v[k][p], vkq = v[k][q]; v[k][p] = c * vkp - s * vkq; v[k][q] = s * vkp + c * vkq; }
+    }
+  }
+  let best = 0; for (let i = 1; i < n; i++) if (a[i][i] > a[best][best]) best = i;
+  return { val: a[best][best], vec: v.map(r => r[best]) };
+}
+$('#bAlign').onclick = () => aligning ? endAlign() : startAlign();
+$('#alClose').onclick = endAlign;
+$('#alUndoPt').onclick = () => { if (!aligning) return; if (aligning.a) aligning.a = null; else aligning.pairs.pop(); renderAlign(); };
+$('#alLevel').onchange = renderAlign;
+$('#alApply').onclick = () => {
+  const al = aligning; if (!al || !al.pairs.length) return;
+  const T = solve(al.pairs, $('#alLevel').checked, $('#alScale').checked), r = al.ex.root;
+  pushSiteUndo(al.ex);
+  r.updateMatrix();
+  r.matrix.premultiply(T).decompose(r.position, r.quaternion, r.scale);
+  r.scale.setScalar((r.scale.x + r.scale.y + r.scale.z) / 3);
+  siteMoved();
+  const W = al.pairs.map(pairWorld), rms = Math.sqrt(W.reduce((a, w) => a + w.a.distanceToSquared(w.b), 0) / W.length);
+  renderAlign();
+  $('#alNote').textContent = `Applied. Remaining error ${(rms * 100).toFixed(1)} cm on average` + (rms > .3 ? ': check the pairs, one may be wrong (Back removes the last).' : '. Add pairs and apply again to refine, or Done.');
+};
+
+// ---------- site: coverage ----------
+// Points of all shown scans, counted on a grid of squares on the ground. Empty squares inside the site are the holes in the capture.
+const coverage = { on: false, mode: 'density', cell: 1, band: Infinity, mesh: null, tex: null, data: null };
+const covCanvas = document.createElement('canvas'), covCtx = covCanvas.getContext('2d');
+let covTimer;
+function scheduleCoverage() { clearTimeout(covTimer); covTimer = setTimeout(computeCoverage, 250); }
+function toggleCoverage() {
+  coverage.on = !coverage.on && siteMode();
+  $('#bCov').classList.toggle('on', coverage.on);
+  $('#covOn').checked = coverage.on;
+  if (coverage.on) { toggleMenu(true); $('#covSec').open = true; }
+  showGrid();
+  if (coverage.on) computeCoverage(); else { if (coverage.mesh) coverage.mesh.visible = false; $('#hover').style.display = 'none'; }
+  applySplatVisibility();
+}
+$('#bCov').onclick = toggleCoverage;
+$('#covOn').onchange = toggleCoverage;
+function applySplatVisibility() { const show = !coverage.on || $('#covSplats').checked; siteOnes().forEach(e => e.content.visible = show); }
+$('#covSplats').onchange = applySplatVisibility;
+function computeCoverage() {
+  const list = siteOnes().filter(e => e.visible !== false && siteWorld(e).length);
+  if (!list.length) { if (coverage.mesh) coverage.mesh.visible = false; $('#covStats').textContent = 'No scans shown.'; return; }
+  // ground: low percentile of all heights
+  const ys = [];
+  for (const e of list) { const w = siteWorld(e); for (let i = 1; i < w.length; i += 3 * 25) ys.push(w[i]); }
+  ys.sort((a, b) => a - b);
+  const ground = ys[Math.floor(ys.length * .03)] ?? 0, top = ground + coverage.band;
+  const box = sitesBox(list), MAXC = 512;
+  const sx = box.max.x - box.min.x, sz = box.max.z - box.min.z;
+  const cell = Math.max(coverage.cell, sx / MAXC, sz / MAXC);
+  const x0 = box.min.x - cell, z0 = box.min.z - cell;
+  const W = Math.ceil(sx / cell) + 2, H = Math.ceil(sz / cell) + 2;
+  const dens = new Float32Array(W * H), per = list.map(() => new Float32Array(W * H));
+  list.forEach((e, k) => {
+    const w = siteWorld(e), wt = sampleWeight(e), pk = per[k];
+    for (let i = 0; i < w.length; i += 3) {
+      if (w[i + 1] > top) continue;
+      const cx = Math.floor((w[i] - x0) / cell), cz = Math.floor((w[i + 2] - z0) / cell);
+      if (cx < 0 || cz < 0 || cx >= W || cz >= H) continue;
+      const j = cz * W + cx; dens[j] += wt; pk[j] += wt;
+    }
+  });
+  // "inside the site": squares that have covered squares on both sides in x and in z (holes, not the outside)
+  const covered = j => dens[j] > 0, inside = new Uint8Array(W * H);
+  for (let z = 0; z < H; z++) {
+    let a = -1, b = -1;
+    for (let x = 0; x < W; x++) if (covered(z * W + x)) { if (a < 0) a = x; b = x; }
+    for (let x = a; x >= 0 && x <= b; x++) inside[z * W + x] |= 1;
+  }
+  for (let x = 0; x < W; x++) {
+    let a = -1, b = -1;
+    for (let z = 0; z < H; z++) if (covered(z * W + x)) { if (a < 0) a = z; b = z; }
+    for (let z = a; z >= 0 && z <= b; z++) inside[z * W + x] |= 2;
+  }
+  coverage.data = { W, H, x0, z0, cell, ground, dens, per, list, inside };
+  drawCoverage();
+}
+const RAMP = ['#3b2a6b', '#2f5d8a', '#2a8a8a', '#4fae6a', '#a6c94a', '#f0dc4a']; // sparse → dense
+const GAP = '#e0442b', THIN = '#f08c2b';
+function drawCoverage() {
+  const d = coverage.data; if (!d) return;
+  const { W, H, dens, per, list, inside, cell } = d;
+  const bg = new THREE.Color(THEMES[theme].bg);
+  covCanvas.width = W; covCanvas.height = H;
+  const img = covCtx.createImageData(W, H), px = img.data;
+  // density: per square metre, log scale, up to the 95th percentile of covered squares
+  const area = cell * cell, vals = [];
+  for (let j = 0; j < dens.length; j++) if (dens[j] > 0) vals.push(dens[j] / area);
+  vals.sort((a, b) => a - b);
+  const hi = vals[Math.floor(vals.length * .95)] || 1, mid = vals[vals.length >> 1] || 1;
+  const thin = mid * .1; // under a tenth of a typical square: thin, worth another pass
+  const rgb = { r: 0, g: 0, b: 0 };
+  const ramp = RAMP.map(c => new THREE.Color(c)), gapC = new THREE.Color(GAP), thinC = new THREE.Color(THIN), c = new THREE.Color();
+  const scanC = list.map(e => new THREE.Color(e.color));
+  const OVER = ['#9a958c', '#f0dc4a', '#4fae6a', '#2a8a8a'].map(x => new THREE.Color(x)); // 1, 2, 3, 4+ scans
+  let nGap = 0, nThin = 0, nCov = 0, nOver = 0;
+  for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
+    const j = z * W + x, o = j * 4; // canvas row 0 lands on the −z side of the plane (north in top view)
+    const v = dens[j] / area;
+    let a = 0;
+    if (v <= 0) { if (inside[j] === 3) { c.copy(gapC); a = .85; nGap++; } }
+    else {
+      nCov++;
+      let nScans = 0, best = 0, bestK = 0;
+      for (let k = 0; k < per.length; k++) if (per[k][j] > 0) { nScans++; if (per[k][j] > best) { best = per[k][j]; bestK = k; } }
+      if (nScans > 1) nOver++;
+      if (v < thin) nThin++;
+      if (coverage.mode === 'density') {
+        if (v < thin) c.copy(thinC);
+        else { const t = THREE.MathUtils.clamp(Math.log(v / thin) / Math.log(hi / thin), 0, 1) * (ramp.length - 1), i = Math.min(Math.floor(t), ramp.length - 2); c.copy(ramp[i]).lerp(ramp[i + 1], t - i); }
+        a = .9;
+      } else if (coverage.mode === 'overlap') { c.copy(OVER[Math.min(nScans, 4) - 1]); a = .9; }
+      else { c.copy(scanC[bestK]); a = nScans > 1 ? .95 : .7; }
+    }
+    // opaque, blended with the background by hand (see the grid)
+    c.lerp(bg, 1 - a).getRGB(rgb, THREE.SRGBColorSpace); // canvas pixels are sRGB, THREE.Color is linear
+    px[o] = rgb.r * 255; px[o + 1] = rgb.g * 255; px[o + 2] = rgb.b * 255; px[o + 3] = 255;
+  }
+  covCtx.putImageData(img, 0, 0);
+  // a canvas that changed size needs a new texture
+  coverage.tex?.dispose();
+  coverage.tex = new THREE.CanvasTexture(covCanvas);
+  coverage.tex.magFilter = THREE.NearestFilter; coverage.tex.colorSpace = THREE.SRGBColorSpace;
+  if (!coverage.mesh) {
+    coverage.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: coverage.tex }));
+    coverage.mesh.rotation.x = -Math.PI / 2; coverage.mesh.renderOrder = -10;
+    scene.add(coverage.mesh);
+  } else { coverage.mesh.material.map = coverage.tex; coverage.mesh.material.needsUpdate = true; }
+  coverage.mesh.scale.set(W * cell, H * cell, 1);
+  coverage.mesh.position.set(d.x0 + W * cell / 2, d.ground - .03, d.z0 + H * cell / 2);
+  coverage.mesh.visible = coverage.on;
+  const m2 = n => { const a = n * cell * cell; return a >= 1e4 ? (a / 1e4).toFixed(2) + ' ha' : Math.round(a) + ' m²'; };
+  $('#covStats').innerHTML = `Covered ${m2(nCov)} · <span style="color:${GAP}">holes ${m2(nGap)}</span> · <span style="color:${THIN}">thin ${m2(nThin)}</span> · overlapping ${m2(nOver)}`;
+  legend();
+}
+function legend() {
+  const L = $('#legend'), sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+  if (coverage.mode === 'density') L.innerHTML = sw(GAP, 'hole') + sw(THIN, 'thin') + sw(RAMP[0], 'sparse') + sw(RAMP[3], '') + sw(RAMP[5], 'dense');
+  else if (coverage.mode === 'overlap') L.innerHTML = sw(GAP, 'hole') + sw('#9a958c', '1 scan') + sw('#f0dc4a', '2') + sw('#4fae6a', '3') + sw('#2a8a8a', '4+ scans');
+  else L.innerHTML = sw(GAP, 'hole') + (coverage.data?.list || []).map(e => sw(e.color, scanBase(e))).join('');
+}
+const setCovMode = m => { coverage.mode = m; ['Density', 'Overlap', 'Scans'].forEach(k => $('#c' + k).classList.toggle('on', k.toLowerCase() === m)); drawCoverage(); };
+$('#cDensity').onclick = () => setCovMode('density');
+$('#cOverlap').onclick = () => setCovMode('overlap');
+$('#cScans').onclick = () => setCovMode('scans');
+function readCell() { const v = +$('#cell').value / 100; coverage.cell = .1 * Math.pow(100, v); $('#cellOut').textContent = (coverage.cell < 1 ? coverage.cell.toFixed(2) : coverage.cell.toFixed(1)) + ' m'; }
+function readBand() { const v = +$('#band').value; coverage.band = v >= 100 ? Infinity : .5 + v / 100 * 20; $('#bandOut').textContent = coverage.band === Infinity ? 'all' : coverage.band.toFixed(1) + ' m'; }
+$('#cell').oninput = () => { readCell(); if (coverage.on) scheduleCoverage(); };
+$('#band').oninput = () => { readBand(); if (coverage.on) scheduleCoverage(); };
+readCell(); readBand();
+// hover over the map: what is in that square
+function hoverInfo(e) {
+  const h = $('#hover'), d = coverage.data;
+  if (!coverage.on || !d || !coverage.mesh?.visible) { h.style.display = 'none'; return; }
+  const p = new THREE.Vector3();
+  if (!rayFrom(e.clientX, e.clientY).intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(d.ground - .03)), p)) { h.style.display = 'none'; return; }
+  const cx = Math.floor((p.x - d.x0) / d.cell), cz = Math.floor((p.z - d.z0) / d.cell);
+  if (cx < 0 || cz < 0 || cx >= d.W || cz >= d.H) { h.style.display = 'none'; return; }
+  const j = cz * d.W + cx, v = d.dens[j] / (d.cell * d.cell);
+  const who = d.list.filter((e, k) => d.per[k][j] > 0).map(scanBase);
+  h.textContent = v > 0 ? `${fmtN(Math.round(v))} splats/m² · ${who.join(', ')}` : d.inside[j] === 3 ? 'hole: nothing captured here' : 'outside the site';
+  h.style.display = 'block'; h.style.left = (e.clientX + 14) + 'px'; h.style.top = (e.clientY + 14) + 'px';
+}
+dom.addEventListener('pointerleave', () => { $('#hover').style.display = 'none'; });
+
+// ---------- site: sky ----------
+// Every Scaniverse scan has a dome of far splats around it (sky, distant houses). On the site each scan's dome is
+// cropped away; one of them is drawn again on its own, only the part outside the crop, made large and centred
+// on the camera, so it stays in the background wherever you go.
+const SKY_SCALE = 25;
+const sky = { name: '', root: null, mesh: null, loading: false };
+let wantSky = null; // from a saved alignment: '' = none, a name = that scan's sky, null = not said (the first scan's)
+function wantSkyCheck(ex) {
+  if (!ex.splat || !ex.file || !siteMode()) return;
+  if (wantSky === null ? !sky.name && !sky.loading : wantSky === ex.name && sky.name !== ex.name) setSky(ex.name);
+}
+async function setSky(name) {
+  sky.name = name; renderSkyOptions();
+  gridOn = !name; showGrid();
+  if (sky.root) { scene.remove(sky.root); sky.mesh.dispose?.(); sky.root = sky.mesh = null; }
+  const src = exhibits.find(e => e.name === name && e.splat && e.file);
+  if (!src) return;
+  sky.loading = true;
+  try {
+    const mesh = new SplatMesh({ fileBytes: new Uint8Array(await src.file.arrayBuffer()), fileName: src.file.name, lod: true });
+    await mesh.initialized;
+    if (sky.name !== name) { mesh.dispose?.(); return; } // changed meanwhile
+    siteGeom(src);
+    mesh.quaternion.copy(src.splat.quaternion);
+    // hide the capture itself: everything inside the scan's crop sphere
+    const edit = new SplatEdit({ rgbaBlendMode: SplatEditRgbaBlendMode.MULTIPLY, softEdge: 2 });
+    const sdf = new SplatEditSdf({ type: SplatEditSdfType.SPHERE, opacity: 0, radius: Math.max(src.crop || src.autoCrop, src.autoCrop) * 1.2 });
+    sdf.position.copy(src.mid).applyQuaternion(src.splat.quaternion.clone().invert());
+    edit.add(sdf); mesh.add(edit);
+    const turn = new THREE.Group(); turn.quaternion.copy(src.pivot.quaternion); turn.position.copy(src.mid).applyQuaternion(src.pivot.quaternion).negate(); turn.add(mesh);
+    const root = new THREE.Group(); root.add(turn);
+    // keep the source scan's heading, so its sun and skyline stay where they were
+    const e = new THREE.Euler().setFromQuaternion(src.root.quaternion, 'YXZ');
+    root.quaternion.setFromEuler(new THREE.Euler(0, e.y, 0, 'YXZ'));
+    root.scale.setScalar(SKY_SCALE); root.renderOrder = -5; root.visible = siteMode();
+    scene.add(root);
+    sky.root = root; sky.mesh = mesh;
+  } catch (err) { console.error('sky', err); flash('Could not make the sky from ' + name); }
+  finally { sky.loading = false; }
+}
+function renderSkyOptions() {
+  const sel = $('#sky'), names = siteOnes().filter(e => e.splat).map(e => e.name);
+  if ([...sel.options].slice(1).map(o => o.value).join('\n') !== names.join('\n')) {
+    sel.length = 1;
+    for (const n of names) sel.add(new Option('from ' + n.replace(/\.[^.]+$/, ''), n));
+  }
+  sel.value = sky.name;
+}
+$('#sky').onchange = e => { wantSky = e.target.value; setSky(e.target.value); };
+
+// ---------- site: alignment files ----------
+// The site viewer's .json: where each scan stands. Dropped on the page it places the scans (now or when they come).
+function readLayout(json) {
+  const list = Array.isArray(json?.scans) ? json.scans : [];
+  let now = 0;
+  for (const p of list) {
+    if (!p?.name) continue;
+    const ex = siteOnes().find(e => e.name === p.name);
+    if (ex) { if (ex.site) pushSiteUndo(ex); applyPlacement(ex, p); now++; } else pendingLayout.set(p.name, p);
+  }
+  if (json?.floaters) setFloaters(!!json.floaters.on, CLEAN[json.floaters.level] ? json.floaters.level : floaterLevel);
+  if (json && 'sky' in json) { wantSky = json.sky || ''; if (!wantSky || exhibits.some(e => e.name === wantSky)) setSky(wantSky); }
+  if (!siteMode()) setViewMode('site', false);
+  layout(); siteMoved(); renderList();
+  if (json?.camera?.position) { stopTween(); camera.position.fromArray(json.camera.position); if (json.camera.look) { setLook(new THREE.Vector3().fromArray(json.camera.look)); applyCam(); } }
+  const later = list.length - now;
+  flash(`Alignment loaded: ${now} scan${now === 1 ? '' : 's'} placed` + (later ? `, ${later} more will be placed when you add ${later === 1 ? 'its file' : 'their files'}.` : '.'), 6000);
+}
+function saveLayout() {
+  const data = { app: 'gaussian_exhibition/site', version: 2, saved: new Date().toISOString(),
+    note: 'position = centre of each scan in metres (y up); quaternion x,y,z,w; turn = the scan\'s own turn (flip, tip); ' +
+      'floaters = on: floaters removed (the Show floaters switch off), and the strength; erase = spheres x,y,z,radius in the file\'s own coordinates, hidden by hand',
+    camera: { position: camera.position.toArray().map(v => +v.toFixed(3)), look: lookDir().toArray().map(v => +v.toFixed(4)) },
+    sky: sky.name || null, floaters: { on: floatersOn, level: floaterLevel },
+    scans: siteOnes().filter(e => e.site).map(e => ({ name: e.name, size: e.file?.size, splats: e.splat?.numSplats, ...placementOf(e) })) };
+  const text = JSON.stringify(data, null, 1);
+  // published on claude.ai, the page may only hand out files through the viewer's downloads capability
+  if (downloads) {
+    downloads.save({ filename: 'site_alignment.json', data: text })
+      .then(() => {}, err => { if (err?.code !== 'declined') flash('Could not save: ' + (err?.message || err?.code || err)); });
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = 'site_alignment.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+let downloads = null;
+window.claude?.use?.('downloads').then(d => { downloads = d; }, () => {});
+$('#bSaveAlign').onclick = saveLayout;
+// The Finder and Scaniverse number repeated exports "Bad Zurzach.spz 2", "Bad Zurzach.spz 3", …: read those as
+// "Bad Zurzach 2.spz". Files without an ending are recognised by their first bytes. Alignment files are read here.
+async function siteFiles(files) {
+  const out = [];
+  for (const f of files) {
+    if (ext(f.name) === 'json') {
+      try { const j = JSON.parse(await f.text()); if (Array.isArray(j?.scans)) { readLayout(j); continue; } } catch {}
+      out.push(f); continue;
+    }
+    const m = f.name.match(/^(.*)\.(ply|spz|splat|ksplat)\s+(\d+)$/i);
+    if (m) { out.push(new File([f], `${m[1]} ${m[3]}.${m[2].toLowerCase()}`)); continue; }
+    if (!f.name.includes('.')) {
+      const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+      if (head[0] === 0x1f && head[1] === 0x8b) { out.push(new File([f], f.name + '.spz')); continue; } // gzip: what Scaniverse writes as .spz
+      if (String.fromCharCode(...head.slice(0, 3)) === 'ply') { out.push(new File([f], f.name + '.ply')); continue; }
+    }
+    out.push(f);
+  }
+  return out;
+}
+
+// ---------- site: drawing ----------
+// Spark draws at most this many splats, chosen for the view (near and on screen first); coarser merges small ones
+const DEFAULT_SPLATS = spark.defaultSplatTarget?.() ?? 2.5e6;
+function readSplats() {
+  const v = +$('#splats').value / 100, n = Math.round(2e5 * Math.pow(100, v) / 1e4) * 1e4; // 0.2 M … 20 M
+  spark.lodSplatCount = n; $('#splatsOut').textContent = fmtN(n);
+}
+$('#splats').value = Math.round(Math.log(DEFAULT_SPLATS / 2e5) / Math.log(100) * 100);
+function readPixel() { const v = +$('#pixel').value / 100; spark.lodRenderScale = Math.pow(8, v); $('#pixelOut').textContent = '×' + spark.lodRenderScale.toFixed(1); }
+$('#splats').oninput = readSplats; $('#pixel').oninput = readPixel;
+readSplats(); readPixel();
+function siteTick() {
+  // the sky stays around the camera; looking steeply down (top view, coverage) its ground half would only cover the site
+  if (sky.root) { sky.root.position.copy(camera.position); sky.root.visible = siteMode() && pitch > -1; }
+  if (aligning) drawMarks();
+}
+Object.assign(window.exhibition, { setViewMode, sitePick, hornRotation, siteWorld }); // for testing from the console
 
 // ---------- intro ----------
 // A few seconds when a scene opens, for all its scans at once: the camera turns half around the main object
@@ -2696,7 +3398,9 @@ window.intro = INTRO; // for testing from the console
 
 // what the intro shows: every exhibit, its box in the room and its points (centres of splats, vertices of meshes)
 function introItems() {
-  return exhibits.map(ex => ({ splat: ex.splat || null, obj: ex.splat ? null : ex.content, box: ex.box ? worldBox(ex) : null, points: () => introPoints(ex) }));
+  const list = (siteMode() ? siteOnes() : exhibits).map(ex => ({ splat: ex.splat || null, obj: ex.splat ? null : ex.content, box: ex.box ? worldBox(ex) : null,
+    points: () => siteMode() ? siteWorld(ex) : introPoints(ex) }));
+  return siteMode() && sky.mesh ? [...list, { obj: sky.mesh, late: true }] : list; // the site's sky comes in with the floaters
 }
 function introPoints(ex) {
   ex.root.updateMatrixWorld(true);
@@ -2714,11 +3418,13 @@ function introPoints(ex) {
 
 // ---------- loop ----------
 applyTheme(); applyCam(); readRadius(); readBudget(); showSpeed();
+{ const m = viewMode; viewMode = ''; setViewMode(m, false); } // the mode the page opens in: from ?mode= or the last visit
 const clock = new THREE.Clock();
 let detailClock = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), .1);
   introTick(dt);
+  siteTick();
   if (tween) {
     tween.t = Math.min(tween.t + dt / .9, 1);
     const s = tween.t * tween.t * (3 - 2 * tween.t);
@@ -2747,7 +3453,7 @@ renderer.setAnimationLoop(() => {
 const TOUR = [
   { main: 1, el: () => $('#bAdd'), side: 'bottom', t: 'Add', s: 'drop splats, point clouds or meshes anywhere on the page, or click here.' },
   { main: 1, el: () => dom, side: 'inside', t: 'Walk through', s: 'drag to orbit · W A S D to fly · double-click an exhibit to fly to it.' },
-  { main: 1, el: () => $('#floatSwitch'), side: 'bottom', t: 'Remove floaters', s: 'takes loose splats and sky domes out of every scan.' },
+  { main: 1, el: () => $('#floatSwitch'), side: 'bottom', t: 'Show floaters', s: 'switch off to take loose splats and sky domes out of every scan.' },
   { el: () => $('#list:not(.hidden)'), side: 'right', t: 'Exhibition', s: 'every exhibit · click to select, erase floaters by hand.' },
   { el: () => $('#bSave'), side: 'bottom', t: 'Save', s: 'everything as one .zip · drop it here to open it again.' },
   { el: () => $('#bPublish'), side: 'bottom', t: 'Publish', s: 'online for a few days, as a link to share.' },
@@ -2755,7 +3461,7 @@ const TOUR = [
 ];
 let tourMore = false;
 function showTour() {
-  toggleMenu(false); toggleLibrary(false); togglePublish(false);
+  toggleMenu(false); togglePublish(false);
   const tour = $('#tour'), svg = $('#tourSvg'), holes = $('#tourHoles'), notes = $('#tourNotes'), card = $('#tourCard');
   tour.classList.remove('hidden');
   svg.querySelectorAll('.ring, .arrow').forEach(n => n.remove()); holes.querySelectorAll('.hole').forEach(n => n.remove()); notes.textContent = '';
@@ -2811,7 +3517,7 @@ $('#bHelp').onclick = showTour;
 $('#tour').onclick = hideTour;
 addEventListener('keydown', e => { if (e.key === 'Escape') hideTour(); });
 const retour = () => { if (!$('#tour').classList.contains('hidden')) showTour(); };
-addEventListener('resize', retour); new ResizeObserver(retour).observe($('#bar'));  // the Library button may still appear
+addEventListener('resize', retour); new ResizeObserver(retour).observe($('#bar'));
 try { if (!localStorage.getItem('exhibition.tourSeen') && !new URLSearchParams(location.search).has('open')) setTimeout(function later() { if (['hold', 'play'].includes(INTRO.state)) return setTimeout(later, 500); if ($('#notice').classList.contains('hidden')) showTour(); }, 1500); } catch {} // after the intro
 </script>
 </body>
