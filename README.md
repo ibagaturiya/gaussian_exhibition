@@ -1,20 +1,24 @@
 # gaussian_exhibition
 
-A browser-based virtual exhibition for 3D scans. Drop gaussian splats, point clouds and meshes into the page and walk through them laid out as an exhibition.
+Show a client their future project in its real place, in the browser. Drop the scans of the site (gaussian splats, e.g. from Scaniverse) and the project model (mesh), align them, and send a link: the client walks through it in first person, or flies.
 
 **Open it:** https://ibagaturiya.github.io/gaussian_exhibition/
 
 Supported files: `.ply` `.splat` `.ksplat` `.spz` · `.glb` `.gltf` `.obj` (+`.mtl`) `.fbx` `.stl` `.3dm` `.pcd` `.xyz` `.pts`
 
-Drop, paste (⌘V / Ctrl+V) or choose files. On phones and tablets: one finger orbits, pinch flies in and out, twist rotates, double-tap flies to a model. The Paste button next to + Add loads a copied link to a model file (phones only let web pages paste links, not files).
+Drop, paste (⌘V / Ctrl+V) or choose files. Everything is shown at real size; a new file is placed next to what is there, and remembered in its place by file name.
 
-**Floaters:** the **Show floaters** switch in the toolbar (Shift+X) is on by default and shows the scans as they are. Switched off, it takes loose splats and small cut-off clouds out of every splat, e.g. the sky dome that makes a Scaniverse scan look like a ball, and fits each exhibit to what is left. It applies to everything you add; the first time takes a few seconds per splat, switching after that is instant. Strength (light / medium / strong) is in the ☰ menu. To erase more by hand, select a splat and click **Erase** in its row (X), then click on floaters (`[` `]` brush size, ⌘Z undoes). The files are not changed; the switch and the erased spots are saved and published with the exhibition.
+**Walk | Fly** (toolbar, keys 1 2): *Walk* is first person at eye height on the ground: W A S D or the arrows, drag to look around, Shift runs, Space jumps, double-click walks there. The ground is read from the scans and from meshes (floors, stairs), and the walls of meshes stop you. *Fly* is free: drag orbits around the point you grab, W A S D Q E fly, the wheel moves towards the cursor. On phones and tablets a stick appears for the thumb in Walk; drag looks around, pinch walks.
 
-**Intro:** when a scene opens (files dropped into an empty viewer, a saved or published exhibition, the demo), 4 seconds play for all of it: the camera turns half around the main object while it flies in close, into its floaters; its points pop up and join into a mesh, then a wave of light grows out from each object's core, shaped like the object, and turns the mesh into splats as it passes; the floaters come in last. Touching anything ends it where it is. ☰ → View → Intro switches it off or plays it again; it is skipped when the system asks for reduced motion. Both viewers.
+**The link for clients:** a published link (or any `?open=` link) opens without the tools, only Walk / Fly, help and the menu; it starts in Walk (in Fly when the scene is a single small object). ☰ → *Edit this scene* brings the tools back.
 
-**Menu:** ☰ holds all settings in foldable sections (Floaters, Gumball, View, Detail, Points, Keys); H opens the keys. The exhibition list folds by its title.
+On phones and tablets in Fly: one finger orbits, pinch flies in and out, twist rotates, double-tap flies there. The Paste button next to + Add loads a copied link to a model file (phones only let web pages paste links, not files).
 
-**Gumball:** ☰ → Gumball → Show (Shift+G) puts rings on the selected exhibit to turn it freely (snap free / 15° / 90°); it stays standing on the floor in its place. *Flip* (F) puts a scan that sits on the ceiling the right way up, *Turn 90°* (R), *Tip 90°* (T) for one lying on its side, *Reset* back to how it was loaded. ⌘Z undoes. Turns are saved and published with the exhibition.
+**Floaters:** the **Show floaters** switch in the toolbar (Shift+X) is on by default and shows the scans as they are. Switched off, it takes loose splats and small cut-off clouds out of every splat, e.g. the sky dome that makes a Scaniverse scan look like a ball, It applies to everything you add; the first time takes a few seconds per splat, switching after that is instant. Strength (light / medium / strong) is in the ☰ menu. To erase more by hand, select a splat and click **Erase** in its row (X), then click on floaters (`[` `]` brush size, ⌘Z undoes). The files are not changed; the switch and the erased spots are saved and published with the exhibition.
+
+**Intro:** when a scene opens (files dropped into an empty viewer, a saved or published exhibition, the demo), 4 seconds play for all of it: the camera turns half around the main object while it flies in close, into its floaters; its points pop up and join into a mesh, then a wave of light grows out from each object's core, shaped like the object, and turns the mesh into splats as it passes; the floaters come in last. Touching anything ends it where it is. ☰ → View → Intro switches it off or plays it again; it is skipped when the system asks for reduced motion.
+
+**Menu:** ☰ holds all settings in foldable sections (Floaters, View, Detail, Coverage, Alignment, Keys); H opens the keys. The list of scans folds by its title.
 
 **Save:** the Save button downloads the exhibition as a zip, with every model, its position and the settings. To share it, send the zip: the receiver unzips it and double-clicks `exhibition.html` (internet needed for the 3D engine), or drops the zip onto the viewer page (phones and tablets). Large scans make large zips.
 
@@ -40,18 +44,17 @@ Opening a link needs nothing: no account, no token. Only publishing needs a GitH
 
 Any saved exhibition can also be opened by URL: `exhibition_viewer.html?open=<url of the zip, or of the unzipped folder>`, from any host that allows cross-site downloads.
 
-## Site mode
+## Putting the site together
 
-The **Exhibition | Site** switch in the toolbar shows the same loaded scans in two ways. *Exhibition* lays them out side by side at one size, as a gallery. *Site* is for several scans of **one place**, e.g. a street captured in many Scaniverse scans: each at real size, put together where it belongs, to see where coverage is missing. Open it directly with `exhibition_viewer.html?mode=site`; the old `site_viewer.html` link leads there, and places aligned in it are kept.
+Several scans of **one place**, e.g. a street captured in many Scaniverse scans, and the project model: each at real size, put where it belongs. The old `site_viewer.html` link leads to the viewer, and places aligned there are kept.
 
-- **Drop** `.ply` `.spz` `.splat` `.ksplat` (Finder-numbered exports like `Bad Zurzach.spz 2` work too). New scans are placed next to the others; a scan's place is remembered by file name.
+- **Drop** scans and models (Finder-numbered exports like `Bad Zurzach.spz 2` work too). New ones are placed next to the others; each place is remembered by file name.
 - **Align:** click a scan, then drag the arrows (**Move**, M) or the ring (**Turn**, R), type values, or nudge with the arrow keys and `,` `.`. **Align by points:** click a sharp spot on the selected scan, then the same spot on another scan; 2 pairs are enough (scans from a phone are level already), more pairs make it more exact. ⌘Z undoes.
 - **Crop:** Scaniverse puts a dome of far splats (sky, distant houses) around every scan. Each scan is cropped to a sphere around its centre (automatic radius, `crop m` to change, 0 = off). **Sky** draws one scan's dome behind the whole site, around the camera.
-- **Floaters and Erase** work as in the exhibition, inside each scan's crop.
-- **Menu:** ☰ holds Floaters, View (scan colours, grid, theme, sky), Detail, Coverage, Alignment and Keys (H).
+- **Floaters and Erase** work inside each scan's crop. **Flip** (F) turns a scan that loaded upside down.
 - **Coverage** (C): a map on the ground, counted from the splats of all shown scans: *density* (holes in red, thin squares in orange), *overlap* (how many scans cover each square), *scans* (which one). *Up to* leaves out roofs and trees. Hover for details. **Top view** (T) looks straight down.
-- **Detail:** *Splats* is how many Spark draws at most (it picks the nearest and on-screen ones first), *Coarser* merges small splats for speed, *Full detail* / *Hide beyond* draw far scans coarse or not at all.
-- **Save** (in the bar) keeps the scans with their places, both arrangements and the mode, like any exhibition; **Publish** shares it. ☰ → Alignment → **Save alignment** downloads only the places as a small `.json`; drop it together with the scans to get the same layout back.
+- **Detail:** *Splats* is how many Spark draws at most (it picks the nearest and on-screen ones first); scans farther than about 30 m are drawn coarser.
+- **Save** (in the bar) keeps the scans and models with their places in one zip; **Publish** makes the link for the client. ☰ → Alignment → **Save alignment** downloads only the places as a small `.json`; drop it together with the scans to get the same layout back.
 
 Everything runs locally in your browser; files are only uploaded when you click Publish. Press **H** in the viewer for controls.
 

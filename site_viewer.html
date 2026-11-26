@@ -3,12 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Site viewer</title>
-<!-- The site viewer is now the Site mode of the exhibition viewer: same scans, same tools, one page. -->
-<script>
-  const q = new URLSearchParams(location.search); q.set('mode', 'site');
-  location.replace('exhibition_viewer.html?' + q + location.hash);
-</script>
-<meta http-equiv="refresh" content="0; url=exhibition_viewer.html?mode=site">
+<!-- The site viewer is now the exhibition viewer itself: one view, real size, scans in their places. -->
+<script>location.replace('exhibition_viewer.html' + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=exhibition_viewer.html">
 </head>
-<body><a href="exhibition_viewer.html?mode=site">The site viewer is now part of the exhibition viewer (Site mode).</a></body>
+<body><a href="exhibition_viewer.html">The site viewer is now part of the exhibition viewer.</a></body>
 </html>

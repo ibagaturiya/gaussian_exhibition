@@ -8,11 +8,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Scan Exhibition</title>
 <style>
-  /* look and feel shared with the GIF generator: clear glass on a dotted canvas, one burnt-orange accent */
+  /* plain solid panels on a dotted canvas, one burnt-orange accent */
   :root {
     --bg: #151517; --fg: #f5f5f7; --muted: rgba(235,235,245,.6); --line: rgba(255,255,255,.1);
-    --tint: rgba(38,38,44,.16); --fill: rgba(255,255,255,.08); --fill-hi: rgba(255,255,255,.16);
-    --rim: rgba(255,255,255,.55); --rim-lo: rgba(255,255,255,.12);
+    --panel: #222226; --fill: rgba(255,255,255,.08); --fill-hi: rgba(255,255,255,.16);
     --accent: #8a3a16; --accent-soft: rgba(138,58,22,.32);
     --shadow: 0 10px 40px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.25);
     --dot: rgba(255,255,255,.16);
@@ -20,8 +19,7 @@
   }
   :root[data-theme="light"] {
     --bg: #f4f0e8; --fg: #1d1d1f; --muted: rgba(60,60,67,.62); --line: rgba(0,0,0,.08);
-    --tint: rgba(255,255,255,.2); --fill: rgba(0,0,0,.05); --fill-hi: rgba(0,0,0,.09);
-    --rim: rgba(255,255,255,.95); --rim-lo: rgba(255,255,255,.4);
+    --panel: #fdfcfa; --fill: rgba(0,0,0,.05); --fill-hi: rgba(0,0,0,.09);
     --accent: #8a3a16; --accent-soft: rgba(138,58,22,.16);
     --shadow: 0 10px 36px rgba(30,40,80,.14), 0 2px 6px rgba(30,40,80,.08);
     --dot: rgba(60,50,40,.2);
@@ -39,19 +37,7 @@
   .note { color: var(--muted); font-size: 11px; line-height: 1.4; }
   svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* clear glass: little tint, light blur, a 1px light rim brighter on the lit edges */
-  .ui { position: fixed; background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.01) 50%), var(--tint);
-    border-radius: 22px; padding: 10px;
-    backdrop-filter: blur(2.5px) saturate(1.5) brightness(1.06); -webkit-backdrop-filter: blur(2.5px) saturate(1.5) brightness(1.06);
-    box-shadow: var(--shadow), inset 0 1px 1px rgba(255,255,255,.18), inset 0 -1px 1px rgba(0,0,0,.06); }
-  .ui::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: linear-gradient(135deg, var(--rim), var(--rim-lo) 30%, transparent 50%, var(--rim-lo) 75%, var(--rim));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-  /* panels over the scene keep their text readable: more frost */
-  :is(#detail, #publish, #list, #status, #hover, #empty > div, #notice > div) {
-    background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,255,255,.02) 50%), color-mix(in srgb, var(--tint) 100%, var(--bg) 45%);
-    backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7); }
+  .ui { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 10px; box-shadow: var(--shadow); }
 
   button { font: inherit; color: var(--fg); background: transparent; border: 0; border-radius: 999px;
     padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -73,8 +59,8 @@
   body:has(:is(#detail:not(.folded), #publish:not(.hidden))) [data-tip]::after { display: none !important; }
   @media (hover: hover) {
     [data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
-      background: rgba(20,20,24,.82); color: #fff; font-size: 11px; font-weight: 500; padding: 5px 9px; border-radius: 8px; white-space: nowrap;
-      pointer-events: none; z-index: 20; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: tip .15s .35s both; }
+      background: #1c1c20; color: #fff; font-size: 11px; font-weight: 500; padding: 5px 9px; border-radius: 8px; white-space: nowrap;
+      pointer-events: none; z-index: 20; animation: tip .15s .35s both; }
   }
   @keyframes tip { from { opacity: 0; } to { opacity: 1; } }
   @keyframes pop { from { opacity: 0; transform: scale(.94); } }
@@ -102,7 +88,7 @@
   #floatSwitch .prog:empty { display: none; }
 
   /* exhibition list: a foldable panel on the left, full height; folded it is a slim vertical tab */
-  #list { top: var(--top); left: 14px; max-height: calc(100vh - var(--top) - 14px); width: 300px; padding: 6px 10px 8px; border-radius: 24px; z-index: 2;
+  #list { top: var(--top); left: 14px; max-height: calc(100vh - var(--top) - 14px); width: 330px; padding: 6px 10px 8px; border-radius: 24px; z-index: 2;
     display: flex; flex-direction: column; overflow: hidden;
     transition: width .42s cubic-bezier(.3,1,.35,1), padding .42s, border-radius .42s; }
   #list.folded { width: 46px; padding: 6px 5px; border-radius: 23px; cursor: pointer; }
@@ -135,16 +121,19 @@
   #list li .clean .tip { color: color-mix(in srgb, var(--accent) 45%, var(--fg)); margin-top: 4px; }
   body.erasing canvas { cursor: crosshair; }
   /* Exhibition | Site: what belongs to one mode only */
-  body.mode-site .exh-only, body:not(.mode-site) .site-only { display: none !important; }
-  #modeSeg { display: flex; gap: 2px; background: var(--fill); border-radius: 999px; padding: 3px; }
-  #modeSeg button { padding: 4px 12px; }
-  #modeSeg button.on { background: var(--tint); color: var(--fg); box-shadow: 0 1px 6px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.2); }
-  :root[data-theme="light"] #modeSeg button.on { background: #fff; }
+  /* Walk | Fly */
+  #navSeg { display: flex; gap: 2px; background: var(--fill); border-radius: 999px; padding: 3px; }
+  #navSeg button { padding: 4px 12px; }
+  #navSeg button.on { background: var(--fill-hi); color: var(--fg); }
+  :root[data-theme="light"] #navSeg button.on { background: #fff; }
   /* site: visibility and colour of each scan in the list, the selected scan's place, aligning */
-  body.mode-site #list:not(.folded) { width: 330px; }
-  #list li .vis { margin: 0 6px 0 0; vertical-align: -2px; }
+  /* show / hide each loaded file: an eye at the start of its row */
+  #list li .vis { all: unset; display: inline-grid; place-items: center; width: 22px; height: 22px; margin: -3px 4px -3px -2px; vertical-align: middle; border-radius: 7px; color: var(--fg); cursor: pointer; }
+  #list li .vis:hover { background: var(--fill-hi); }
+  #list li .vis svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #list li.off .vis { color: var(--muted); }
   #list li .sw { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
-  #list li.off { color: var(--muted); text-decoration: line-through; }
+  #list li.off { color: var(--muted); }
   #list.folded :is(#sel, #align) { display: none; }
   #sel, #align { flex: none; margin: 6px -2px 0; padding: 10px 8px 4px; border-top: 1px solid var(--line); }
   #sel h1, #align h1 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
@@ -193,7 +182,7 @@
   #detail output { font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; color: var(--muted); }
   .seg { grid-column: 2 / 4; display: flex; gap: 2px; background: var(--fill); border-radius: 999px; padding: 3px; }
   .seg button { flex: 1; padding: 4px 8px !important; }
-  .seg button.on { background: var(--tint); color: var(--fg); box-shadow: 0 1px 6px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.2); }
+  .seg button.on { background: var(--fill-hi); color: var(--fg); }
   :root[data-theme="light"] .seg button.on { background: #fff; }
   .seg.gum-acts { border-radius: 16px; }
   #keyTable table { border-collapse: collapse; width: 100%; font-size: 12px; }
@@ -203,13 +192,19 @@
   #version a { color: inherit; }
 
   /* status: a small pill under the toolbar */
+  /* the link for clients: looking only */
+  body.client :is(.edit, #list) { display: none !important; }
+  body:not(.client) #bEditRow { display: none !important; }
+  /* the stick for thumbs, in Walk */
+  #joy { position: fixed; left: 22px; bottom: 26px; width: 118px; height: 118px; border-radius: 50%; display: none; z-index: 3; touch-action: none; }
+  #joyKnob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: var(--accent); opacity: .85; pointer-events: none; }
+  @media (pointer: coarse) { body.on-ground.has-exhibits #joy { display: block; } }
   #status { top: var(--top); left: 50%; transform: translateX(-50%); display: none; color: var(--fg); padding: 8px 16px; border-radius: 18px; max-width: min(480px, calc(100vw - 28px)); z-index: 3; text-align: center; }
   #empty { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
   #empty > div { position: relative; text-align: center; color: var(--muted); pointer-events: auto; padding: 36px 40px 30px; border-radius: 28px;
-    box-shadow: var(--shadow), inset 0 1px 1px rgba(255,255,255,.18); max-width: min(520px, calc(100vw - 28px)); }
+    max-width: min(520px, calc(100vw - 28px)); }
   #empty .big { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; margin: 0 auto 14px; color: var(--fg);
-    background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,0) 60%), var(--fill-hi);
-    box-shadow: 0 4px 16px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px var(--line); }
+    background: var(--fill-hi); }
   #empty .big svg { width: 28px; height: 28px; }
   #empty strong { display: block; color: var(--fg); font-size: 19px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 6px; }
   #empty .types { font-size: 11px; margin-top: 8px; }
@@ -220,11 +215,9 @@
   #notice strong { display: block; color: var(--fg); font-size: 19px; font-weight: 600; margin-bottom: 8px; }
   #notice button { margin-top: 16px; }
   #drop { position: fixed; inset: 10px; border-radius: 28px; display: none; pointer-events: none; place-content: center; text-align: center; z-index: 5;
-    background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-  #drop::after { content: 'Drop to add to the exhibition'; font-size: 20px; font-weight: 600; color: color-mix(in srgb, var(--accent) 45%, var(--fg)); }
+    background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent); }
+  #drop::after { content: 'Drop to add'; font-size: 20px; font-weight: 600; color: color-mix(in srgb, var(--accent) 45%, var(--fg)); }
   body.dragging #drop { display: grid; }
-  #touchbar { bottom: 14px; left: 50%; transform: translateX(-50%); display: none; gap: 4px; padding: 5px; border-radius: 999px; z-index: 3; }
-  #touchbar button { min-width: 44px; min-height: 40px; font-size: 15px; }
 
   /* publish: a popover under the toolbar, like the menu */
   #publish { top: var(--top); right: 14px; width: min(320px, calc(100vw - 28px)); max-height: calc(100vh - var(--top) - 14px);
@@ -281,7 +274,6 @@
   .touch-only { display: none; }
   @media (pointer: coarse) {
     #publish select, #publish input { font-size: 16px; } /* iOS zooms into smaller inputs */
-      body.has-exhibits #touchbar { display: flex; }
     body.has-exhibits #list { max-height: calc(100vh - var(--top) - 76px); }
     .touch-only { display: revert; }
     .desk-only { display: none; }
@@ -382,8 +374,7 @@
 <div id="empty"><div class="ui">
   <div class="big"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><circle cx="6" cy="15" r="2.4"/><circle cx="17.5" cy="15.5" r="2.8"/><path d="M3 21h18"/></svg></div>
   <strong>Drop your models here</strong>
-  splats · point clouds · meshes, as many as you like<br>
-  <span class="note">Exhibition lays them out side by side · Site puts scans of one place together, to align them</span>
+  scans of the site and the project model, at real size
   <div class="types">.ply .splat .ksplat .spz · .glb .gltf .obj(+mtl) .fbx .stl .3dm .pcd .xyz .pts · saved exhibitions (.zip) · site alignments (.json)</div>
   <button id="pick" class="primary">Choose files…</button>
   <div class="desk-only" style="margin-top:8px">or paste them: copy files in the Finder, then ⌘V here</div>
@@ -394,9 +385,9 @@
   <button id="noticeOk" class="primary">Open the viewer empty</button></div></div>
 
 <div id="list" class="ui hidden">
-  <div class="phead fold"><h1><span id="listTitle">Exhibition</span><span class="count" id="exCount"></span></h1><svg class="i chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+  <div class="phead fold"><h1><span id="listTitle">Scans</span><span class="count" id="exCount"></span></h1><svg class="i chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
   <ol></ol>
-  <div id="sel" class="hidden site-only">
+  <div id="sel" class="hidden">
     <h1 id="selName">–</h1>
     <div class="grid">
       <label for="px">x</label><input id="px" type="number" step="0.05">
@@ -420,7 +411,7 @@
       <button id="bRemove" title="Del: remove from the viewer (the file is not touched)">Remove</button>
     </div>
   </div>
-  <div id="align" class="hidden site-only">
+  <div id="align" class="hidden">
     <h1>Align <span id="alMoving"></span></h1>
     <div id="alStep" class="step"></div>
     <ol id="alPairs"></ol>
@@ -438,16 +429,14 @@
 </div>
 
 <div id="bar" class="ui">
-  <button id="bAdd" data-tip="Add files, or drop them anywhere">+ Add</button>
-  <button id="bPaste" class="paste-btn touch-only" title="Paste a link to a model file">Paste</button>
-  <button id="bSave" data-tip="Download everything as one .zip">Save</button>
-  <button id="bPublish" data-tip="Online for a few days, as a link">Publish</button>
-  <button id="bTop" class="site-only" data-tip="Straight down on the site · T">Top</button>
-  <button id="bCov" class="site-only" data-tip="Coverage map on the ground · C">Coverage</button>
-  <span class="sep"></span>
-  <div id="modeSeg"><button id="mExh" class="on" data-tip="Gallery: every scan the same size, side by side">Exhibition</button><button id="mSite" data-tip="Real size, each scan in its place: align scans of one site">Site</button></div>
-  <span class="sep"></span>
-  <label id="floatSwitch" class="switch" data-tip="Off hides loose splats and sky domes in every scan · Shift+X">
+  <button id="bAdd" class="edit" data-tip="Add files, or drop them anywhere">+ Add</button>
+  <button id="bPaste" class="paste-btn touch-only edit" title="Paste a link to a model file">Paste</button>
+  <button id="bSave" class="edit" data-tip="Download everything as one .zip">Save</button>
+  <button id="bPublish" class="edit" data-tip="Online for a few days, as a link">Publish</button>
+  <span class="sep edit"></span>
+  <div id="navSeg"><button id="nWalk" data-tip="First person, on the ground · 1">Walk</button><button id="nFly" class="on" data-tip="Fly freely · 2">Fly</button></div>
+  <span class="sep edit"></span>
+  <label id="floatSwitch" class="switch edit" data-tip="Off hides loose splats and sky domes in every scan · Shift+X">
     <input type="checkbox" id="floatOn"><span class="track"></span><span class="lbl">Show floaters</span><span class="prog" id="floatProg"></span></label>
   <span class="sep"></span>
   <button id="bHelp" class="icon" aria-label="How it works" data-tip="How it works"><b style="font-size:15px">?</b></button>
@@ -455,33 +444,29 @@
 </div>
 
 <div id="status" class="ui"></div>
+<div id="joy" class="ui"><div id="joyKnob"></div></div>
 <div id="hover" class="ui"></div>
 <div id="detail" class="ui folded"><div class="scroll">
-  <details><summary><span class="ic">✦</span>Floaters</summary><div class="body">
+  <details class="edit"><summary><span class="ic">✦</span>Floaters</summary><div class="body">
     <span class="lbl">Show</span><label class="switch" style="grid-column: 2 / 4"><input type="checkbox" id="floatOn2"><span class="track"></span><span class="note" id="floatNote"></span></label>
     <span class="lbl">Strength</span><div class="seg"><button data-level="light">light</button><button data-level="medium" class="on">medium</button><button data-level="strong">strong</button></div>
     <div class="wide note">Switched off, loose splats and small cut-off clouds are taken out of every splat, e.g. the sky dome around a Scaniverse scan, and fits each exhibit to what is left. To erase more by hand: select a splat, then <b>Erase</b> in its row (X).</div>
   </div></details>
   <details><summary><span class="ic">◐</span>View</summary><div class="body">
-    <span class="lbl exh-only">Size</span><button id="bScale" class="on exh-only" style="grid-column: 2 / 4" title="U: uniform size vs. original units">Uniform size</button>
-    <span class="lbl site-only">Colours</span><label class="switch site-only" style="grid-column: 2 / 4" title="K: colour each scan, to see seams and overlaps"><input type="checkbox" id="tintOn"><span class="track"></span><span class="note">one colour per scan</span></label>
-    <span class="lbl site-only">Grid</span><label class="switch site-only" style="grid-column: 2 / 4" title="Shift+G: the 1 m grid on the ground"><input type="checkbox" id="gridOn" checked><span class="track"></span><span class="note">1 m on the ground</span></label>
-    <label for="sky" class="site-only" title="One scan's sky dome, drawn behind the whole site like a real sky (it moves with you, so it is always far away)">Sky</label>
-    <select id="sky" class="site-only" style="grid-column: 2 / 4"><option value="">none</option></select>
-    <span class="lbl">Theme</span><button id="bTheme" style="grid-column: 2 / 4" title="B">Light</button>
-    <label for="gap" class="exh-only">Spacing</label><input id="gap" class="exh-only" type="range" min="0" max="20" step=".25" value="2.5"><output id="gapOut" class="exh-only">2.5 m</output>
-    <label for="titles" class="exh-only">Titles</label><label class="switch exh-only" style="grid-column: 2 / 4"><input id="titles" type="checkbox" checked><span class="track"></span></label>
-    <span class="lbl">Speed</span><span id="speedOut" style="grid-column: 2 / 4">×1</span>
+    <span class="lbl">Colours</span><label class="switch" style="grid-column: 2 / 4" title="K: colour each scan, to see seams and overlaps"><input type="checkbox" id="tintOn"><span class="track"></span><span class="note">one colour per scan</span></label>
+    <span class="lbl">Grid</span><label class="switch" style="grid-column: 2 / 4" title="Shift+G: the 1 m grid on the ground"><input type="checkbox" id="gridOn" checked><span class="track"></span><span class="note">1 m on the ground</span></label>
+    <label for="sky" title="One scan's sky dome, drawn behind the whole site like a real sky (it moves with you, so it is always far away)">Sky</label>
+    <select id="sky" style="grid-column: 2 / 4"><option value="">none</option></select>
+    <span class="lbl">Dark</span><label class="switch" style="grid-column: 2 / 4" title="B: dark or light"><input type="checkbox" id="darkOn" checked><span class="track"></span></label>
+    <span class="lbl">Speed</span><span id="speedOut">×1</span><button id="bTop" title="T: straight down on the whole site">Top view</button>
     <span class="lbl" title="A few seconds when a scene opens: the camera turns in, a mesh builds, the splats flood out">Intro</span><label class="switch" title="Play the intro when a scene opens"><input type="checkbox" id="introOn"><span class="track"></span></label><button id="introPlay" title="Play the intro again now">Play</button>
+    <label for="introLen" title="How long the intro takes">Intro time</label><input id="introLen" type="range" min="1" max="15" step=".5" value="4"><output id="introLenOut">4 s</output>
   </div></details>
   <details><summary><span class="ic">◎</span>Detail</summary><div class="body">
-    <label for="radius">Full detail</label><input id="radius" type="range" min="0" max="100" value="45"><output id="radiusOut"></output>
-    <span class="lbl">Beyond</span><div class="seg"><button id="mSimplify" class="on">simplify</button><button id="mHide">hide</button></div>
     <label for="budget" title="Point clouds and splats with more points are thinned while loading. Moving the slider reloads them.">Import</label><input id="budget" type="range" min="0" max="100" value="50"><output id="budgetOut"></output>
     <label for="splats" title="How many splats are drawn at most. Spark picks the most useful ones for the current view: near and on screen first.">Splats</label><input id="splats" type="range" min="0" max="100"><output id="splatsOut"></output>
-    <label for="pixel" title="Splats smaller than this on screen are merged into coarser ones. Larger = faster.">Coarser</label><input id="pixel" type="range" min="0" max="100" value="0"><output id="pixelOut"></output>
   </div></details>
-  <details id="covSec" class="site-only"><summary><span class="ic">▦</span>Coverage</summary><div class="body">
+  <details id="covSec" class="edit"><summary><span class="ic">▦</span>Coverage</summary><div class="body">
     <span class="lbl">Map</span><label class="switch" style="grid-column: 2 / 4" title="C"><input type="checkbox" id="covOn"><span class="track"></span><span class="note">on the ground</span></label>
     <span class="lbl">Show</span><div class="seg"><button id="cDensity" class="on" title="How many splats per square">density</button><button id="cOverlap" title="How many scans cover each square">overlap</button><button id="cScans" title="Which scan covers each square">scans</button></div>
     <label for="cell">Square</label><input id="cell" type="range" min="0" max="100" value="45"><output id="cellOut"></output>
@@ -490,63 +475,35 @@
     <div id="legend" class="wide"></div>
     <div id="covStats" class="wide note"></div>
   </div></details>
-  <details class="site-only"><summary><span class="ic">⌖</span>Alignment</summary><div class="body">
+  <details class="edit"><summary><span class="ic">⌖</span>Alignment</summary><div class="body">
     <span class="lbl">File</span><button id="bSaveAlign" style="grid-column: 2 / 4" title="Where each scan stands, as a small .json: drop it here again to place the scans">Save alignment (.json)</button>
     <div class="wide note">Save (in the bar) keeps everything with the scans themselves. The alignment file is only the places: drop it together with the scans, on any device.</div>
   </div></details>
-  <details class="exh-only"><summary><span class="ic">⁘</span>Points</summary><div class="body">
-    <label for="ptSize" title="Point clouds only; splats and meshes are not affected">Size</label><input id="ptSize" type="range" min="-100" max="100" value="0"><output id="ptSizeOut">×1</output>
-    <span class="lbl">Shape</span><div class="seg"><button id="shSquare" class="on">square</button><button id="shCircle">circle</button></div>
-  </div></details>
-  <details id="gumSec" class="exh-only"><summary><span class="ic">⟲</span>Gumball</summary><div class="body">
-    <span class="lbl">Show</span><label class="switch" style="grid-column: 2 / 4" title="G with Shift: a ring gizmo on the selected exhibit, to turn it freely"><input type="checkbox" id="gumOn"><span class="track"></span><span class="note" id="gumNote"></span></label>
-    <span class="lbl">Snap</span><div class="seg"><button data-snap="0">free</button><button data-snap="15" class="on">15°</button><button data-snap="90">90°</button></div>
-    <span class="lbl">Selected</span><div class="seg gum-acts" style="flex-wrap: wrap">
-      <button data-rot="flip" title="F: upside down, for a scan that sits on the ceiling">Flip</button>
-      <button data-rot="turn" title="R: turn 90° around the vertical">Turn 90°</button>
-      <button data-rot="tip" title="T: tip 90° forward, for a scan lying on its side">Tip 90°</button>
-      <button data-rot="reset" title="Back to how it was loaded">Reset</button></div>
-    <div class="wide note">Select an exhibit, then drag the rings (red, green, blue: tip, turn, roll). It stays standing on the floor in its place. ⌘Z undoes.</div>
-  </div></details>
-  <details id="keys"><summary><span class="ic">⌘</span>Keys</summary><div class="body"><div class="wide" id="keyTable"><table class="exh-only">
-    <tr><td><b>Left-drag</b></td><td>orbit</td><td><b>Click</b></td><td>select</td></tr>
-    <tr><td><b>Right-drag</b></td><td>turn camera</td><td><b>Dbl-click</b></td><td>fly to exhibit</td></tr>
-    <tr><td><b>Middle-drag</b></td><td>pan</td><td><b>N / P</b></td><td>next / previous</td></tr>
-    <tr><td><b>W A S D</b></td><td>fly</td><td><b>R</b></td><td>turn 90°</td></tr>
-    <tr><td><b>Q / E</b></td><td>up / down</td><td><b>T / F</b></td><td>tip / flip</td></tr>
-    <tr><td><b>1 / 2</b></td><td>slower / faster</td><td><b>[ ]</b></td><td>smaller / larger</td></tr>
-    <tr><td><b>Shift</b></td><td>boost ×3</td><td><b>Del</b></td><td>remove</td></tr>
-    <tr><td><b>Wheel</b></td><td>move forward</td><td><b>↑ / ↓</b></td><td>raise / lower</td></tr>
-    <tr><td><b>O</b></td><td>overview</td><td><b>G</b></td><td>back on the floor</td></tr>
-    <tr><td><b>Shift+G</b></td><td>gumball on / off</td><td><b>⌘Z</b></td><td>undo turn / erase</td></tr>
-    <tr><td><b>Shift+X</b></td><td>floaters on / off</td><td><b>X</b></td><td>erase by hand</td></tr>
-  </table><table class="site-only">
-  <tr><td><b>Left-drag</b></td><td>orbit around the point you grab</td><td><b>Click</b></td><td>select scan</td></tr>
-  <tr><td><b>Right-drag</b></td><td>turn camera</td><td><b>Dbl-click</b></td><td>fly to that point</td></tr>
+  <details id="keys"><summary><span class="ic">⌘</span>Keys</summary><div class="body"><div class="wide" id="keyTable"><table>
+  <tr><td><b>1 / 2</b></td><td>walk / fly</td><td><b>Click</b></td><td>select scan</td></tr>
+  <tr><td><b>Drag</b></td><td>look around (fly: orbit)</td><td><b>Dbl-click</b></td><td>go to that point</td></tr>
+  <tr><td><b>Shift</b></td><td>run</td><td><b>Space</b></td><td>jump (walk)</td></tr>
+  <tr><td><b>Right-drag</b></td><td>turn camera</td><td><b>- / +</b></td><td>slower / faster</td></tr>
   <tr><td><b>Middle-drag</b></td><td>pan</td><td><b>M / R</b></td><td>move / turn selected (gizmo)</td></tr>
   <tr><td><b>Wheel</b></td><td>move towards the cursor</td><td><b>↑ ↓ ← →</b></td><td>nudge selected 5 cm (Shift 50 cm, Alt 1 cm)</td></tr>
-  <tr><td><b>W A S D</b></td><td>fly</td><td><b>, / .</b></td><td>turn selected ±0.5° (Shift ±5°)</td></tr>
+  <tr><td><b>W A S D</b></td><td>move</td><td><b>, / .</b></td><td>turn selected ±0.5° (Shift ±5°)</td></tr>
   <tr><td><b>Q / E</b></td><td>up / down</td><td><b>PgUp / PgDn</b></td><td>raise / lower selected</td></tr>
-  <tr><td><b>1 / 2</b></td><td>slower / faster</td><td><b>⌘Z</b></td><td>undo a move</td></tr>
+  <tr><td><b>H</b></td><td>this menu</td><td><b>⌘Z</b></td><td>undo a move</td></tr>
   <tr><td><b>O / T</b></td><td>overview / top view</td><td><b>N / P</b></td><td>next / previous scan</td></tr>
   <tr><td><b>C / K</b></td><td>coverage / scan colours</td><td><b>Esc</b></td><td>deselect, end aligning</td></tr>
   <tr><td><b>V</b></td><td>show / hide selected</td><td><b>Del</b></td><td>remove selected</td></tr>
   <tr><td><b>Shift+X</b></td><td>floaters on / off</td><td><b>X</b></td><td>erase by hand</td></tr>
   <tr><td><b>G</b></td><td>selected on the ground</td><td><b>Shift+G</b></td><td>grid on / off</td></tr>
   </table></div></div></details>
-  <div id="version"><span id="versionText">v0.19</span> · <a href="https://github.com/ibagaturiya/gaussian_exhibition" target="_blank" rel="noopener">source (AGPL-3.0)</a></div>
+  <div id="bEditRow" class="wide" style="padding: 8px 10px 0"><button id="bEdit" title="Show the tools: add, align, save, publish">Edit this scene</button></div>
+  <div id="version"><span id="versionText">v0.20</span> · <a href="https://github.com/ibagaturiya/gaussian_exhibition" target="_blank" rel="noopener">source (AGPL-3.0)</a></div>
 </div></div>
 <script>
 // date follows the file itself, so it stays right after every edit
 (() => { const d = new Date(document.lastModified); if (isNaN(d)) return;
   const p = n => String(n).padStart(2, '0');
-  document.getElementById('versionText').textContent = `v0.19 · ${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; })();
+  document.getElementById('versionText').textContent = `v0.20 · ${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; })();
 </script>
-<div id="touchbar" class="ui">
-  <button id="tPrev" aria-label="previous exhibit">‹</button>
-  <button id="tOverview">overview</button>
-  <button id="tNext" aria-label="next exhibit">›</button>
-</div>
 <div id="publish" class="ui hidden">
   <header><h1>Publish a link</h1><button id="pubClose" aria-label="close">×</button></header>
   <label>Name <input id="pubName" autocomplete="off" placeholder="optional, shown in the list"></label>
@@ -615,18 +572,18 @@ const THEMES = {
   dark:  { bg: 0x151517, grid: 0x34343a, grid2: 0x222226, label: '#f5f5f7' },
   light: { bg: 0xf4f0e8, grid: 0xd2cabc, grid2: 0xe7e1d6, label: '#1d1d1f' },
 };
-let theme = 'dark';
+let theme = (() => { try { return localStorage.getItem('gaussianExhibition.theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } })();
 let grid;
 function applyTheme() {
   const t = THEMES[theme];
   document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('gaussianExhibition.theme', theme); } catch {}
   scene.background = new THREE.Color(t.bg);
   if (grid) { scene.remove(grid); grid.geometry.dispose(); }
   grid = new THREE.GridHelper(400, 400, t.grid, t.grid2);
   grid.renderOrder = -10; // opaque and first: splats write no depth, so a transparent grid would draw on top of them
   scene.add(grid); showGrid();
-  exhibits.forEach(e => e.label && drawLabel(e));
-  $('#bTheme').textContent = theme === 'dark' ? 'Light' : 'Dark';
+  $('#darkOn').checked = theme === 'dark';
 }
 
 // ---------- helpers ----------
@@ -634,15 +591,8 @@ const $ = s => document.querySelector(s);
 const ext = n => n.toLowerCase().split('.').pop();
 const status = (msg) => { const s = $('#status'); s.style.display = msg ? 'block' : 'none'; s.textContent = msg || ''; };
 
-let slotGap = 2.5;          // metres of empty floor between exhibits (slider)
-const UNIFORM_SIZE = 3;     // largest dimension of each exhibit in uniform mode
-let uniform = true;
-const exhibits = [];        // { name, root, pivot, content, localBox, userScale, label, splat }
+const exhibits = [];        // { name, root, pivot, content, localBox, splat, site, … }
 let selected = null;
-// Exhibition (gallery grid) or Site (real places): the same exhibits, two arrangements
-let viewMode = (() => { const q = new URLSearchParams(location.search).get('mode'); if (q) return q === 'site' ? 'site' : 'exhibition';
-  try { return localStorage.getItem('gaussianExhibition.mode') === 'site' ? 'site' : 'exhibition'; } catch { return 'exhibition'; } })();
-const siteMode = () => viewMode === 'site';
 window.exhibition = { exhibits, camera, scene }; // for inspection from the console
 
 // ---------- loading ----------
@@ -986,35 +936,6 @@ function pointSamples(content) {
 }
 
 // Box of the object itself, in the frame rotated by q.
-// floor: the lowest dense horizontal layer (ground patch or base plate), searched in the lower 40 %;
-// a pure "densest layer" would pick a dense crossbar halfway up instead.
-// sides and top: percentiles of what stands above that floor.
-function coreBox(samples, q) {
-  const n = samples.length / 3, xs = new Float32Array(n), ys = new Float32Array(n), zs = new Float32Array(n), v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) {
-    v.set(samples[i * 3], samples[i * 3 + 1], samples[i * 3 + 2]).applyQuaternion(q);
-    xs[i] = v.x; ys[i] = v.y; zs[i] = v.z;
-  }
-  const pct = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(p * (sorted.length - 1))))];
-  const ySorted = ys.slice().sort();
-  const lo = pct(ySorted, .005), hi = pct(ySorted, .995), H = Math.max(hi - lo, 1e-9);
-  const B = 80, hist = new Float32Array(B);
-  for (let i = 0; i < n; i++) { const b = Math.floor((ys[i] - lo) / H * B); if (b >= 0 && b < B) hist[b]++; }
-  const sm = hist.map((_, i) => ((hist[i - 1] || 0) + hist[i] + (hist[i + 1] || 0)) / 3);
-  const th = .4 * Math.max(...sm);
-  let floor = pct(ySorted, .01);
-  const k = sm.findIndex((c, i) => i < B * .4 && c >= th);
-  if (k >= 0) {
-    let best = k;
-    for (let j = k; j < B && sm[j] >= th; j++) if (sm[j] > sm[best]) best = j;
-    floor = lo + (best + .5) / B * H;
-  }
-  const cut = floor + .08 * H, ax = [], ay = [], az = [];
-  for (let i = 0; i < n; i++) if (ys[i] > cut) { ax.push(xs[i]); ay.push(ys[i]); az.push(zs[i]); }
-  if (ax.length < 50) return null;
-  const sx = Float32Array.from(ax).sort(), sy = Float32Array.from(ay).sort(), sz = Float32Array.from(az).sort();
-  return new THREE.Box3(new THREE.Vector3(pct(sx, .005), floor, pct(sz, .005)), new THREE.Vector3(pct(sx, .995), pct(sy, .995), pct(sz, .995)));
-}
 
 function defaultMat() { return new THREE.MeshStandardMaterial({ color: 0xbdb8ad, roughness: .8, side: THREE.DoubleSide }); }
 function meshFrom(geo) {
@@ -1070,77 +991,18 @@ function addExhibit(data) {
   const root = new THREE.Group();
   const pivot = new THREE.Group();
   pivot.add(data.content); root.add(pivot); scene.add(root);
-  const ex = { ...data, root, pivot, userScale: 1, lift: 0, erase: [] };
+  const ex = { ...data, root, pivot, erase: [] };
   exhibits.push(ex);
   siteAdded(ex);
-  drawLabel(ex);
   renderList();
   if (ex.splat && floatersOn) queueClean(ex);
   introAdd();
 }
 
-function drawLabel(ex) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 140;
-  const g = c.getContext('2d');
-  g.fillStyle = THEMES[theme].label;
-  g.font = '500 64px -apple-system, Helvetica Neue, Arial, sans-serif';
-  g.textBaseline = 'middle';
-  const idx = String(exhibits.indexOf(ex) + 1).padStart(2, '0');
-  g.fillText(`${idx}  ${ex.name}`, 8, 70, 1008);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  if (ex.label) { ex.label.material.map.dispose(); ex.label.material.map = tex; ex.label.material.needsUpdate = true; return; }
-  ex.label = new THREE.Mesh(new THREE.PlaneGeometry(1, 140 / 1024),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-  ex.label.rotation.x = -Math.PI / 2;
-  ex.label.position.y = .005;
-  ex.label.visible = showTitles && !siteMode();
-  ex.root.add(ex.label);
-}
-
-// fit pivot (rotation + scale) into its slot: centred in x/z, standing on the floor
-function fitExhibit(ex) {
-  // box at scale 1 in the current orientation: core box for scans, plain bounds for meshes
-  let b = null;
-  if (ex.samples) {
-    const key = ex.pivot.quaternion.toArray().map(v => v.toFixed(4)).join();
-    if (ex.coreKey !== key) { ex.coreKey = key; ex.core = coreBox(ex.samples, ex.pivot.quaternion); }
-    if (ex.core) b = ex.core.clone();
-  }
-  if (!b) b = ex.localBox.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(ex.pivot.quaternion));
-  const size = b.getSize(new THREE.Vector3());
-  const sc = (uniform ? UNIFORM_SIZE / Math.max(size.x, size.y, size.z, 1e-6) : 1) * ex.userScale;
-  ex.pivot.scale.setScalar(sc);
-  b.min.multiplyScalar(sc); b.max.multiplyScalar(sc);
-  const c = b.getCenter(new THREE.Vector3());
-  const lift = ex.lift * (b.max.y - b.min.y);
-  ex.pivot.position.set(-c.x, -b.min.y + lift, -c.z);
-  ex.box = b.translate(new THREE.Vector3(-c.x, -b.min.y + lift, -c.z)); // in root space
-  const fp = ex.box.getSize(new THREE.Vector3());
-  const w = THREE.MathUtils.clamp(fp.x, 1.5, 2.5) * 1.6;
-  ex.label.scale.setScalar(w);
-  ex.label.position.set(-Math.max(fp.x, 1.5) / 2 + w / 2, .005, fp.z / 2 + .4);
-}
-
-// grid of equal slots, rows walk away from the entrance
+// every exhibit at real size, in its place on the site
 function layout() {
   if (!exhibits.length) return;
-  if (siteMode()) { siteLayout(); updateSelection(); return; }
-  for (const e of exhibits) {
-    e.root.quaternion.identity(); e.root.scale.setScalar(1);
-    e.root.visible = true; e.label.visible = showTitles;
-    applyCropEdit(e); applyTint(e);
-  }
-  exhibits.forEach(fitExhibit);
-  const slotted = exhibits;
-  const slot = Math.max(...slotted.map(e => { const s = e.box.getSize(new THREE.Vector3()); return Math.max(s.x, s.z); })) + slotGap;
-  const cols = Math.ceil(Math.sqrt(slotted.length));
-  slotted.forEach((e, i) => {
-    const col = i % cols, row = Math.floor(i / cols);
-    // odd rows shift half a slot, so nothing hides straight behind the exhibit you look at
-    e.root.position.set((col - (cols - 1) / 2 + (row % 2) * .5) * slot, 0, -row * slot);
-    e.root.updateMatrixWorld(true);
-  });
-  updateSelection();
+  siteLayout(); updateSelection();
 }
 
 function worldBox(ex) { ex.root.updateMatrixWorld(); return ex.box.clone().applyMatrix4(ex.root.matrixWorld); }
@@ -1148,77 +1010,31 @@ function worldBox(ex) { ex.root.updateMatrixWorld(); return ex.box.clone().apply
 // ---------- selection ----------
 const selBox = new THREE.Box3Helper(new THREE.Box3(), 0xd9442b);
 selBox.visible = false; scene.add(selBox);
-function select(ex) { if (erasing && ex !== selected) endErase(); if (aligning && ex !== aligning.ex) endAlign(); selected = ex; updateSelection(); renderList(); if (gumOn) setGumball(true); siteSelect(); }
+function select(ex) { if (erasing && ex !== selected) endErase(); if (aligning && ex !== aligning.ex) endAlign(); selected = ex; updateSelection(); renderList(); siteSelect(); }
 function updateSelection() {
   selBox.visible = !!selected;
   if (selected) selBox.box.copy(worldBox(selected));
-  placeGumball();
 }
 
-// ---------- gumball ----------
-// Optional ring gizmo on the selected exhibit. It turns a handle at the exhibit's centre; the turn is passed on
-// to the exhibit's pivot and the layout fits it again, so it stays standing on the floor in its slot.
-let gumOn = false;
-const gumHandle = new THREE.Object3D(); scene.add(gumHandle);
-const gum = new TransformControls(camera, renderer.domElement);
-gum.setMode('rotate'); gum.setSpace('world'); gum.setSize(.9); gum.setRotationSnap(15 * Math.PI / 180);
-scene.add(gum.getHelper());
-window.exhibition.gumAxis = () => gum.axis; // for testing from the console
-let gumStart = null;
-gum.addEventListener('dragging-changed', e => {
-  if (e.value && selected) { undoStack.push({ ex: selected, q: selected.pivot.quaternion.clone() }); gumStart = { q: selected.pivot.quaternion.clone(), h: gumHandle.quaternion.clone() }; }
-  else { gumStart = null; placeGumball(); }
-});
-gum.addEventListener('objectChange', () => {
-  if (!gumStart || !selected) return;
-  const delta = gumHandle.quaternion.clone().multiply(gumStart.h.clone().invert());
-  selected.pivot.quaternion.copy(delta.multiply(gumStart.q)).normalize();
-  layout();
-});
-function placeGumball() {
-  const show = gumOn && selected && !erasing;
-  if (!show) { if (gum.object) gum.detach(); return; }
-  if (gumStart) return; // dragging: the handle stays where the drag began
-  gumHandle.position.copy(worldBox(selected).getCenter(new THREE.Vector3()));
-  gumHandle.quaternion.identity(); gumHandle.updateMatrixWorld(true);
-  const s = worldBox(selected).getSize(new THREE.Vector3());
-  gum.setSize(THREE.MathUtils.clamp(.9 * Math.max(s.x, s.y, s.z) / Math.max(camera.position.distanceTo(gumHandle.position), .1) * 2.2, .5, 1.6));
-  if (gum.object !== gumHandle) gum.attach(gumHandle);
-}
-function setGumball(on) {
-  gumOn = on; $('#gumOn').checked = on;
-  $('#gumNote').textContent = on ? (selected ? '' : 'select an exhibit') : '';
-  placeGumball();
-}
-// turns from buttons and keys, around the room's axes; each can be undone
+// turn an exhibit in its own frame (Flip: a scan that loaded upside down); can be undone
 function turnSelected(kind) {
   const ex = selected; if (!ex) return;
   undoStack.push({ ex, q: ex.pivot.quaternion.clone() });
-  if (kind === 'reset') ex.pivot.quaternion.identity();
-  else {
-    const [axis, a] = { flip: [new THREE.Vector3(0, 0, 1), Math.PI], turn: [new THREE.Vector3(0, 1, 0), Math.PI / 2], tip: [new THREE.Vector3(1, 0, 0), -Math.PI / 2] }[kind];
-    ex.pivot.rotateOnWorldAxis(axis, a);
-  }
+  if (kind === 'flip') ex.pivot.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), Math.PI);
   layout();
 }
-$('#gumOn').onchange = e => setGumball(e.target.checked);
-document.querySelectorAll('#detail [data-snap]').forEach(b => b.onclick = () => {
-  const d = +b.dataset.snap; gum.setRotationSnap(d ? d * Math.PI / 180 : null);
-  document.querySelectorAll('#detail [data-snap]').forEach(x => x.classList.toggle('on', x === b));
-});
-document.querySelectorAll('#detail [data-rot]').forEach(b => b.onclick = () => {
-  if (!selected) { status('Select an exhibit first (click it or its name).'); setTimeout(() => status(''), 2500); return; }
-  turnSelected(b.dataset.rot);
-});
 function renderList() {
   const ol = $('#list ol');
   ol.querySelectorAll('li:not(.err)').forEach(l => l.remove());
   exhibits.forEach((e, i) => {
     const li = document.createElement('li');
     li.textContent = e.name;
-    if (siteMode()) { // on the site: show / hide, and the scan's colour
-      const vis = document.createElement('input'); vis.type = 'checkbox'; vis.className = 'vis'; vis.checked = e.visible !== false; vis.title = 'show / hide (V)';
-      vis.onclick = ev => { ev.stopPropagation(); setVisible(e, vis.checked); };
+    { // show / hide, and the scan's colour
+      const shown = e.visible !== false, vis = document.createElement('button');
+      vis.className = 'vis'; vis.title = shown ? 'Hide' : 'Show'; vis.setAttribute('aria-label', vis.title + ' ' + e.name);
+      vis.innerHTML = shown ? '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+      vis.onclick = ev => { ev.stopPropagation(); setVisible(e, !shown); };
       const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = e.color;
       li.prepend(vis, sw);
       if (e.visible === false) li.classList.add('off');
@@ -1262,14 +1078,7 @@ function flyTo(ex) {
   animateTo(to, c);
   speed = Math.max(r, .5);
 }
-function overview() {
-  if (siteMode()) return siteFrame(sitesBox());
-  const b = new THREE.Box3(); exhibits.forEach(e => b.union(worldBox(e)));
-  const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
-  const r = Math.max(s.x, s.z, s.y) / Math.min(camera.aspect, 1);
-  animateTo(new THREE.Vector3(c.x, c.y + r * .8, b.max.z + r * .8), c);
-  speed = Math.max(r / 6, 1);
-}
+function overview() { siteFrame(sitesBox()); }
 function animateTo(pos, target, up = new THREE.Vector3(0, 1, 0)) {
   const fromPos = camera.position.clone();
   const fromQ = camera.quaternion.clone();
@@ -1285,7 +1094,7 @@ const dom = renderer.domElement;
 const pointers = new Map();
 let drag = null, gesture = null, lastTap = null;
 dom.addEventListener('pointerdown', e => {
-  if (gum.dragging || (gum.object && gum.axis !== null) || tc.dragging || (tc.object && tc.axis !== null)) return; // a gizmo has it
+  if (tc.dragging || (tc.object && tc.axis !== null)) return; // the gizmo has it
   try { dom.setPointerCapture(e.pointerId); } catch {}
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   stopTween();
@@ -1304,10 +1113,7 @@ function twoFinger() {
 }
 // orbit around the object under the cursor, else the selected one, else a point ahead
 function orbitPivot(e) {
-  if (siteMode()) return sitePick(e.clientX, e.clientY)?.point || camera.position.clone().addScaledVector(rayFrom(e.clientX, e.clientY).direction, Math.max(speed * 2, 3));
-  const ex = pick(e) || selected;
-  if (ex) return worldBox(ex).getCenter(new THREE.Vector3());
-  return camera.position.clone().addScaledVector(lookDir(), Math.max(speed * 2, 3));
+  return sitePick(e.clientX, e.clientY)?.point || camera.position.clone().addScaledVector(rayFrom(e.clientX, e.clientY).direction, Math.max(speed * 2, 3));
 }
 function orbit(pivot, ay, ap) {
   const np = THREE.MathUtils.clamp(pitch + ap, -1.5, 1.5); ap = np - pitch;
@@ -1322,11 +1128,17 @@ function pan(dx, dy) {
   camera.translateX(-dx * k); camera.translateY(dy * k);
 }
 dom.addEventListener('pointermove', e => {
-  if (!pointers.has(e.pointerId)) { if (erasing) brushAt = { x: e.clientX, y: e.clientY }; if (siteMode()) hoverInfo(e); return; }
+  if (!pointers.has(e.pointerId)) { if (erasing) brushAt = { x: e.clientX, y: e.clientY }; hoverInfo(e); return; }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (gesture && pointers.size >= 2) {
     const g = twoFinger();
     // pinch: fingers apart = move towards what is between them
+    if (navMode !== 'fly') { // pinch walks, twist turns
+      const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const to = feet.clone().addScaledVector(f, (g.dist - gesture.dist) / Math.max(innerWidth, innerHeight) * 6);
+      if (!blocked(feet, to)) feet.copy(to);
+      navLook((g.mx - gesture.mx) * 1.5, 0); yaw -= (g.angle - gesture.angle); Object.assign(gesture, g); return;
+    }
     const toward = camera.position.distanceTo(gesture.pivot);
     camera.position.addScaledVector(lookDir(), (g.dist - gesture.dist) / Math.max(innerWidth, innerHeight) * Math.max(toward, 1) * 2.2);
     orbit(gesture.pivot, -(g.angle - gesture.angle), 0);
@@ -1339,6 +1151,7 @@ dom.addEventListener('pointermove', e => {
   drag.x = e.clientX; drag.y = e.clientY;
   if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > (drag.touch ? 8 : 4)) drag.moved = true;
   if (!drag.moved) return;
+  if (navMode !== 'fly') { if (drag.button !== 1) navLook(dx, dy); return; }
   if (drag.button === 0) {
     const k = drag.touch ? .008 : .006;
     orbit(drag.pivot, -dx * k, -dy * k);
@@ -1352,11 +1165,11 @@ function pointerEnd(e) {
   if (drag && !drag.moved && drag.button === 0 && e.type === 'pointerup') {
     if (erasing) { eraseClick(e.clientX, e.clientY); drag = null; pointers.delete(e.pointerId); return; }
     if (aligning) { alignClick(e.clientX, e.clientY); drag = null; return; }
-    const ex = pick(e);
-    select(ex);
+    const client = document.body.classList.contains('client'), ex = client ? null : pick(e);
+    if (!client) select(ex);
     if (drag.touch) {
       const now = performance.now();
-      if (ex && lastTap && now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) { flyTo(ex); lastTap = null; }
+      if (lastTap && now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) { goTo(e); lastTap = null; }
       else lastTap = { t: now, x: e.clientX, y: e.clientY };
     }
   }
@@ -1367,29 +1180,21 @@ dom.addEventListener('pointerup', pointerEnd);
 dom.addEventListener('pointercancel', pointerEnd);
 dom.addEventListener('dblclick', e => {
   if (erasing || aligning) return;
-  if (siteMode()) { const hit = sitePick(e.clientX, e.clientY); if (hit) flyToPoint(hit.point); return; }
-  const ex = pick(e); if (ex) { select(ex); flyTo(ex); }
+  goTo(e);
 });
+// double-click / double-tap: walk there, or fly there
+function goTo(e) {
+  const hit = sitePick(e.clientX, e.clientY); if (!hit) return;
+  if (navMode === 'fly') flyToPoint(hit.point); else navGoal = hit.point.clone();
+}
 dom.addEventListener('contextmenu', e => e.preventDefault());
 dom.addEventListener('wheel', e => {
   e.preventDefault(); stopTween();
-  if (siteMode()) return siteWheel(e);
-  camera.position.addScaledVector(lookDir(), -Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 100) * .004 * speed * speedMul);
+  if (navMode === 'walk') { const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), to = feet.clone().addScaledVector(f, -Math.sign(e.deltaY) * .35); if (!blocked(feet, to)) feet.copy(to); return; }
+  siteWheel(e);
 }, { passive: false });
 
-const ray = new THREE.Raycaster();
-function pick(e) {
-  if (siteMode()) return sitePick(e.clientX, e.clientY)?.ex || null;
-  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), camera);
-  let best = null, bestD = Infinity; const p = new THREE.Vector3();
-  for (const ex of exhibits) {
-    if (ray.ray.intersectBox(worldBox(ex), p)) {
-      const d = p.distanceTo(ray.ray.origin);
-      if (d < bestD) { bestD = d; best = ex; }
-    }
-  }
-  return best;
-}
+const pick = e => sitePick(e.clientX, e.clientY)?.ex || null;
 // ---------- floaters ----------
 // Floaters: loose splats and small clouds hanging in the air around a capture. Two ways to hide them,
 // shown under the selected splat in the list:
@@ -1570,7 +1375,7 @@ function undoLast() {
   const u = undoStack.pop();
   if (!u || !exhibits.includes(u.ex)) return;
   if (u.m) { u.m.decompose(u.ex.root.position, u.ex.root.quaternion, u.ex.root.scale); siteMoved(); }
-  else if (u.q) { u.ex.pivot.quaternion.copy(u.q); layout(); if (siteMode()) remember(); }
+  else if (u.q) { u.ex.pivot.quaternion.copy(u.q); layout(); remember(); }
   else if (u.ex.splat) setErase(u.ex, u.erase);
 }
 
@@ -1583,12 +1388,12 @@ function startErase() {
   if (!floatersOn) setFloaters(true); // erased spots are part of the floaters: show them hidden
   if (aligning) endAlign();
   erasing = true; document.body.classList.add('erasing'); renderList();
-  placeGumball(); siteSelect();
+  siteSelect();
 }
 function endErase() {
   erasing = false; brush.visible = false; brushAt = null;
   document.body.classList.remove('erasing'); renderList();
-  placeGumball(); siteSelect();
+  siteSelect();
 }
 // the nearest visible splat under the cursor, among all splats of the exhibit (floaters are too few to be found otherwise)
 function pickSplat(ex, x, y) {
@@ -1599,7 +1404,7 @@ function pickSplat(ex, x, y) {
   const tanPx = 7 * 2 * Math.tan(camera.fov / 2 * Math.PI / 180) / innerHeight;
   const rem = ex.cleanRemoved, E = ex.erase, { n, pos, alpha } = d;
   // on the site, nothing outside the crop (in the file's frame, like the splats)
-  const cc = siteMode() && cropRadius(ex) < NO_CROP ? ex.mid.clone().applyQuaternion(ex.splat.quaternion.clone().invert()) : null, cR2 = cc ? (cropRadius(ex) / ex.splat.scale.x) ** 2 : 0;
+  const cc = cropRadius(ex) < NO_CROP ? ex.mid.clone().applyQuaternion(ex.splat.quaternion.clone().invert()) : null, cR2 = cc ? (cropRadius(ex) / ex.splat.scale.x) ** 2 : 0;
   let best = -1, bestT = Infinity;
   for (let i = 0; i < n; i++) {
     if (alpha[i] < 25) continue;
@@ -1700,9 +1505,12 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   keys.add(k); if (e.shiftKey) keys.add('shift');
   if ('wasdqe'.includes(k) && k.length === 1) stopTween();
-  if (siteMode() && siteKey(e, k)) return;
-  if (e.code === 'Digit1') { speedMul = Math.max(speedMul / 1.5, .05); showSpeed(); }
-  if (e.code === 'Digit2') { speedMul = Math.min(speedMul * 1.5, 200); showSpeed(); }
+  if ('12'.includes(k) && k.length === 1) { setNav(k === '1' ? 'walk' : 'fly'); return; }
+  if (k === ' ' && navMode !== 'fly') { e.preventDefault(); return; } // jump
+  if (document.body.classList.contains('client') && !(/^[wasdqeothb]$|^arrow|^[-+=]$/.test(k))) return; // a client only moves and looks
+  if (siteKey(e, k)) return;
+  if (e.key === '-') { speedMul = Math.max(speedMul / 1.5, .05); showSpeed(); }
+  if (e.key === '+' || e.key === '=') { speedMul = Math.min(speedMul * 1.5, 200); showSpeed(); }
   const i = selected ? exhibits.indexOf(selected) : -1;
   switch (k) {
     case 'n': case ' ': if (exhibits.length) { const ex = exhibits[(i + 1) % exhibits.length]; select(ex); flyTo(ex); } e.preventDefault(); break;
@@ -1711,22 +1519,6 @@ addEventListener('keydown', e => {
     case 'x': if (e.shiftKey) setFloaters(!floatersOn); break;
     case 'h': toggleMenu(true); $('#keys').open = true; break;
     case 'b': toggleTheme(); break;
-    case 'g': if (e.shiftKey) setGumball(!gumOn); break;
-    case 'u': toggleScale(); break;
-  }
-  if (!selected || siteMode()) return;
-  switch (k) {
-    case 'r': turnSelected('turn'); break;
-    case 't': turnSelected('tip'); break;
-    case 'f': turnSelected('flip'); break;
-    case 'x': if (!e.shiftKey && selected.splat) erasing ? endErase() : startErase(); break;
-    case '[': if (erasing) { resizeBrush(1 / 1.25); break; } selected.userScale /= 1.25; layout(); break;
-    case ']': if (erasing) { resizeBrush(1.25); break; } selected.userScale *= 1.25; layout(); break;
-    case 'delete': case 'backspace': removeExhibit(selected); break;
-    case 'escape': if (erasing) endErase(); else select(null); break;
-    case 'arrowup': case 'arrowdown':
-      selected.lift += (k === 'arrowup' ? 1 : -1) * (e.shiftKey ? .1 : .01); layout(); e.preventDefault(); break;
-    case 'g': if (e.shiftKey) break; selected.lift = 0; layout(); break;
   }
 });
 addEventListener('keyup', e => { keys.delete(e.key.toLowerCase()); if (!e.shiftKey) keys.delete('shift'); });
@@ -1738,31 +1530,36 @@ function removeExhibit(ex) {
   scene.remove(ex.root);
   disposeTree(ex.root);
   exhibits.splice(exhibits.indexOf(ex), 1);
-  exhibits.forEach(drawLabel);
   select(null); layout();
   if (!exhibits.length) { $('#empty').classList.remove('hidden'); $('#list').classList.add('hidden'); document.body.classList.remove('has-exhibits'); }
 }
 
 // ---------- ui ----------
 function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); }
-function toggleScale() {
-  uniform = !uniform; layout();
-  $('#bScale').classList.toggle('on', uniform);
-  $('#bScale').textContent = uniform ? 'Uniform size' : 'Original units';
-  if (exhibits.length) overview();
-}
-$('#bTheme').onclick = toggleTheme;
-$('#bScale').onclick = toggleScale;
+$('#darkOn').onchange = e => { theme = e.target.checked ? 'dark' : 'light'; applyTheme(); };
 // one menu for all settings, under the toolbar; publish and the menu take turns there
 function toggleMenu(open = $('#detail').classList.contains('folded')) {
   if (open) togglePublish(false);
-  $('#detail').style.top = $('#bar').getBoundingClientRect().bottom + 8 + 'px';
+  placeMenu();
   $('#detail').classList.toggle('folded', !open);
   $('#bMenu').classList.toggle('on', open);
 }
+// right under the ⋯ button, its right edge on the button's (phones: the whole width, from the stylesheet)
+function placeMenu() {
+  const d = $('#detail'), b = $('#bMenu').getBoundingClientRect();
+  d.style.top = $('#bar').getBoundingClientRect().bottom + 8 + 'px';
+  d.style.right = matchMedia('(max-width: 640px)').matches ? '' : Math.max(10, innerWidth - b.right - 6) + 'px';
+}
+addEventListener('resize', () => { if (!$('#detail').classList.contains('folded')) placeMenu(); });
 $('#bMenu').onclick = () => toggleMenu();
 $('#bAdd').onclick = $('#pick').onclick = () => $('#file').click();
 $('#file').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
+
+function showScene() {
+  $('#empty').classList.add('hidden');
+  $('#list').classList.remove('hidden');
+  document.body.classList.add('has-exhibits');
+}
 
 // ---------- save / open an exhibition ----------
 // Save packs the scene into a zip: exhibition.html (this viewer) + data/scene.js + every model as data/*.js.
@@ -1796,16 +1593,15 @@ async function sceneState(name) {
     return ids.get(f);
   };
   const scene = { version: 1, name, saved: new Date().toISOString(), exhibits: [], files: [],
-    settings: { floaters: { on: floatersOn, level: floaterLevel }, theme, uniform, slotGap, showTitles, pointScale: +$('#ptSize').value, pointShape, detailMode,
-      radius: +$('#radius').value, budget: +$('#budget').value,
-      mode: viewMode, tint, gridOn, sky: sky.name || null, splats: +$('#splats').value, pixel: +$('#pixel').value },
+    settings: { floaters: { on: floatersOn, level: floaterLevel }, theme, introLen: INTRO_LEN, budget: +$('#budget').value,
+      nav: navMode, tint, gridOn, sky: sky.name || null, splats: +$('#splats').value },
     // mid-flight the view is saved where the flight ends
     camera: tween ? { position: tween.pos.toArray(), look: new THREE.Vector3().subVectors(tween.target, tween.pos).normalize().toArray() }
       : { position: camera.position.toArray(), look: lookDir().toArray() } };
   for (const ex of exhibits) {
     const sidecars = ex.byName ? [...new Set(ex.byName.values())].filter(f => f !== ex.file && !MAIN_EXT.includes(ext(f.name))) : [];
     scene.exhibits.push({ name: ex.name, file: add(ex.file), sidecars: sidecars.map(add),
-      quaternion: ex.pivot.quaternion.toArray(), userScale: ex.userScale, lift: ex.lift,
+      quaternion: ex.pivot.quaternion.toArray(),
       ...(ex.splat && { erase: ex.erase.map(e => e.map(v => +v.toFixed(4))) }),
       ...(ex.site && { site: placementOf(ex) }) });
   }
@@ -1887,22 +1683,12 @@ async function openExhibition(src) {
     if (st.floaters) setFloaters(!!st.floaters.on, CLEAN[st.floaters.level] ? st.floaters.level : floaterLevel);
     if (st.budget !== undefined) { $('#budget').value = st.budget; readBudget(); }
     if (st.theme && st.theme !== theme) toggleTheme();
-    if (st.uniform !== undefined && st.uniform !== uniform) {
-      uniform = st.uniform; $('#bScale').classList.toggle('on', uniform);
-      $('#bScale').textContent = uniform ? 'Uniform size' : 'Original units';
-    }
-    if (st.slotGap !== undefined) { $('#gap').value = st.slotGap; $('#gap').oninput(); }
-    if (st.showTitles !== undefined) { $('#titles').checked = st.showTitles; $('#titles').onchange(); }
-    if (st.pointScale !== undefined) { $('#ptSize').value = st.pointScale; $('#ptSize').oninput(); }
-    if (st.pointShape) setShape(st.pointShape);
-    if (st.detailMode) setMode(st.detailMode);
-    if (st.radius !== undefined) { $('#radius').value = st.radius; readRadius(); }
+    if (st.introLen) setIntroLen(st.introLen, false); // the scene's own, not this device's
     if (st.splats !== undefined) { $('#splats').value = st.splats; readSplats(); }
-    if (st.pixel !== undefined) { $('#pixel').value = st.pixel; readPixel(); }
     if (st.tint !== undefined && !!st.tint !== tint) toggleTint();
     if (st.gridOn !== undefined) gridOn = !!st.gridOn;
     if ('sky' in st) wantSky = st.sky || '';
-    if (st.mode) setViewMode(st.mode, false);
+    if (st.nav) wantNav = st.nav;
     showScene();
     const cache = new Map(); // file index -> File
     const fileAt = async i => {
@@ -1926,7 +1712,6 @@ async function openExhibition(src) {
         addExhibit(ex); ex = exhibits.at(-1);
         ex.file = file;
         ex.pivot.quaternion.fromArray(e.quaternion || [0, 0, 0, 1]);
-        ex.userScale = e.userScale ?? 1; ex.lift = e.lift ?? 0;
         if (e.site) applyPlacement(ex, { ...e.site, turn: undefined, flipped: false, erase: undefined });
         if (ex.splat && Array.isArray(e.erase) && e.erase.length) setErase(ex, e.erase.filter(a => Array.isArray(a) && a.length === 4 && a.every(isFinite)));
         if (e.floaters && CLEAN[e.floaters] && !st.floaters) setFloaters(true, e.floaters); // saved by v0.14, per exhibit
@@ -1937,12 +1722,15 @@ async function openExhibition(src) {
         $('#list ol').append(li);
       }
     }
-    exhibits.forEach(drawLabel); layout(); status('');
+    layout(); status('');
     if (introPlay()) {}
     else if (scene.camera) {
       tween = null; camera.position.fromArray(scene.camera.position); setLook(new THREE.Vector3().fromArray(scene.camera.look)); applyCam();
       speed = Math.max(1, ...exhibits.map(e => { const s = e.box.getSize(new THREE.Vector3()); return Math.max(s.x, s.y, s.z) / 2; }));
     } else if (exhibits.length) overview();
+    // a client starts on the ground, when there is a site to walk on (a single small object is better seen flying)
+    const span = (b => b.isEmpty() ? 0 : Math.max(b.max.x - b.min.x, b.max.z - b.min.z))(sitesBox());
+    setNav(forClient ? (span < 6 ? 'fly' : 'walk') : wantNav || navMode, true);
   } catch (err) {
     console.error(err);
     if (openParam && !exhibits.length) return linkNotice(err);
@@ -2266,22 +2054,10 @@ addEventListener('resize', () => {
 
 // ---------- detail radius ----------
 // beyond the radius an exhibit is simplified (points thinned, meshes decimated,
-// splats on a coarse LoD) or hidden. Distance is camera to the exhibit's box.
+// splats on a coarse LoD). Distance is camera to the exhibit's box.
 const LOW_POINTS = .08, LOW_TRIS = .08, LOW_SPLATS = .08;
-let detailMode = 'simplify';
-let radius = Infinity;
+const radius = 33;          // metres: beyond, an exhibit is drawn coarser
 MeshoptSimplifier.ready.then(() => exhibits.forEach(e => e.far = undefined));
-function readRadius() {
-  const v = +$('#radius').value;
-  radius = v >= 100 ? Infinity : 2 * Math.pow(500, v / 100);
-  $('#radiusOut').textContent = radius === Infinity ? 'everywhere' : (radius < 10 ? radius.toFixed(1) : Math.round(radius)) + ' m';
-  exhibits.forEach(e => e.far = undefined);
-}
-$('#radius').oninput = readRadius;
-const step = d => { if (!exhibits.length) return; const i = selected ? exhibits.indexOf(selected) : (d > 0 ? -1 : 0); const ex = exhibits[(i + d + exhibits.length) % exhibits.length]; select(ex); flyTo(ex); };
-$('#tPrev').onclick = () => step(-1);
-$('#tNext').onclick = () => step(1);
-$('#tOverview').onclick = () => overview();
 document.querySelectorAll('.fold').forEach(h => h.onclick = e => { e.stopPropagation(); h.parentElement.classList.toggle('folded'); });
 $('#list').addEventListener('click', () => $('#list').classList.remove('folded'));  // the folded tab opens wherever it is clicked
 const placePanels = () => document.documentElement.style.setProperty('--top', Math.round($('#bar').getBoundingClientRect().bottom + 10) + 'px');
@@ -2295,27 +2071,19 @@ function readBudget() {
 }
 $('#budget').oninput = readBudget;
 $('#budget').onchange = reimport;
-let showTitles = true;
-$('#titles').onchange = () => { showTitles = $('#titles').checked; exhibits.forEach(e => e.label.visible = showTitles && !siteMode()); };
-$('#gap').oninput = () => { slotGap = +$('#gap').value; $('#gapOut').textContent = slotGap + ' m'; layout(); };
-const setMode = m => { detailMode = m; $('#mSimplify').classList.toggle('on', m === 'simplify'); $('#mHide').classList.toggle('on', m === 'hide'); exhibits.forEach(e => e.far = undefined); };
-$('#mSimplify').onclick = () => setMode('simplify');
-$('#mHide').onclick = () => setMode('hide');
 
 function updateDetail() {
   for (const ex of exhibits) {
     if (!ex.box) continue;
     const far = worldBox(ex).distanceToPoint(camera.position) > radius;
-    const key = far + detailMode;
-    if (ex.far === key) continue;
-    ex.far = key;
-    ex.pivot.visible = !(far && detailMode === 'hide');
-    setLow(ex, far && detailMode === 'simplify');
+    if (ex.far === far) continue;
+    ex.far = far;
+    setLow(ex, far);
   }
 }
 // ---------- point style ----------
-// size multiplier and square/round dots for point clouds (splats and meshes are not affected)
-let pointScale = 1, pointShape = 'square';
+// point clouds: dots drawn larger when thinned out far away
+const pointScale = 1, pointShape = 'square';
 const DOT = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
@@ -2327,19 +2095,6 @@ function stylePoints(o) {
   const round = pointShape === 'circle';
   if ((m.alphaMap === DOT) !== round) { m.alphaMap = round ? DOT : null; m.alphaTest = round ? .5 : 0; m.needsUpdate = true; }
 }
-const restylePoints = () => exhibits.forEach(e => e.content.traverse(o => { if (o.isPoints) stylePoints(o); }));
-$('#ptSize').oninput = () => {
-  const v = +$('#ptSize').value / 100;
-  pointScale = Math.pow(v < 0 ? 50 : 4, v); // ×0.02 … ×4
-  $('#ptSizeOut').textContent = '×' + +pointScale.toPrecision(2);
-  restylePoints();
-};
-const setShape = s => {
-  pointShape = s; restylePoints();
-  $('#shSquare').classList.toggle('on', s === 'square'); $('#shCircle').classList.toggle('on', s === 'circle');
-};
-$('#shSquare').onclick = () => setShape('square');
-$('#shCircle').onclick = () => setShape('circle');
 
 function setLow(ex, low) {
   ex.content.traverse(o => {
@@ -2389,7 +2144,6 @@ const SITE_KEY = 'siteViewer.layout'; // the site viewer's own key: alignments m
 const NO_CROP = 1e6;
 let worldVersion = 0;                 // bumped whenever an exhibit moves on the site
 const scanBase = ex => ex.name.replace(/\.[^.]+$/, '');
-const siteOnes = (list = exhibits) => list;
 
 // the scan's centre (median of its points, so the far dome Scaniverse adds does not pull it away) and its crop:
 // a sphere around that centre; outside it nothing is drawn, picked or counted. Both in the exhibit's own frame.
@@ -2457,7 +2211,7 @@ function siteWorld(ex) {
 }
 // splats each sample stands for, for the coverage map
 const sampleWeight = ex => { const n = (ex.samplesFile ?? ex.samples)?.length / 3; return n ? (ex.splat?.numSplats || n * (ex.stride || 1)) / n : 1; };
-function sitesBox(list = siteOnes().filter(e => e.visible !== false)) {
+function sitesBox(list = exhibits.filter(e => e.visible !== false)) {
   const b = new THREE.Box3(); list.forEach(e => e.box && b.union(worldBox(e))); return b;
 }
 
@@ -2489,14 +2243,14 @@ function sitePlace(ex) {
   if (ex.site) return;
   const saved = pendingLayout.get(ex.name) || storedLayout()[ex.name];
   if (saved) { pendingLayout.delete(ex.name); applyPlacement(ex, saved); return; }
-  const b = sitesBox(siteOnes().filter(e => e !== ex && e.site)), s = siteBox(ex).getSize(new THREE.Vector3());
+  const b = sitesBox(exhibits.filter(e => e !== ex && e.site)), s = siteBox(ex).getSize(new THREE.Vector3());
   ex.site = { p: new THREE.Vector3(b.isEmpty() ? 0 : b.max.x + 2 + s.x / 2, s.y / 2, b.isEmpty() ? 0 : (b.min.z + b.max.z) / 2), q: new THREE.Quaternion(), s: 1 };
 }
 let storeTimer;
 function remember() {
   clearTimeout(storeTimer);
   storeTimer = setTimeout(() => {
-    try { const all = storedLayout(); siteOnes().forEach(e => { if (e.site) all[e.name] = placementOf(e); }); localStorage.setItem(SITE_KEY, JSON.stringify(all)); } catch {}
+    try { const all = storedLayout(); exhibits.forEach(e => { if (e.site) all[e.name] = placementOf(e); }); localStorage.setItem(SITE_KEY, JSON.stringify(all)); } catch {}
   }, 400);
 }
 function siteLayout() {
@@ -2507,7 +2261,6 @@ function siteLayout() {
     ex.box = siteBox(ex);
     ex.root.position.copy(ex.site.p); ex.root.quaternion.copy(ex.site.q); ex.root.scale.setScalar(ex.site.s);
     ex.root.visible = ex.visible !== false;
-    ex.label.visible = false;
     ex.root.updateMatrixWorld(true);
     applyCropEdit(ex); applyTint(ex);
   }
@@ -2515,8 +2268,7 @@ function siteLayout() {
 }
 // something moved on the site: its place, the fields, the coverage follow
 function siteMoved(dirty = true) {
-  if (!siteMode()) return;
-  for (const ex of siteOnes()) {
+  for (const ex of exhibits) {
     if (!ex.site) continue;
     ex.site.p.copy(ex.root.position); ex.site.q.copy(ex.root.quaternion); ex.site.s = ex.root.scale.x;
     ex.root.visible = ex.visible !== false; ex.root.updateMatrixWorld(true);
@@ -2533,7 +2285,7 @@ function setVisible(ex, v) { ex.visible = v; siteMoved(); renderList(); if (cove
 function applyCropEdit(ex) {
   if (!ex.splat) return;
   siteGeom(ex);
-  const R = cropRadius(ex), on = siteMode() && R < NO_CROP;
+  const R = cropRadius(ex), on = R < NO_CROP;
   if (!ex.cropEdit && !on) return;
   if (!ex.cropEdit) {
     ex.cropEdit = new SplatEdit({ rgbaBlendMode: SplatEditRgbaBlendMode.MULTIPLY, softEdge: .5 });
@@ -2548,47 +2300,23 @@ function applyCropEdit(ex) {
 let tint = false;
 function applyTint(ex) {
   if (!ex.splat) return;
-  const c = tint && siteMode() ? new THREE.Color(ex.color).lerp(new THREE.Color(1, 1, 1), .35) : new THREE.Color(1, 1, 1);
+  const c = tint ? new THREE.Color(ex.color).lerp(new THREE.Color(1, 1, 1), .35) : new THREE.Color(1, 1, 1);
   if (!ex.splat.recolor?.equals?.(c)) ex.splat.recolor = c;
 }
 function toggleTint() { tint = !tint; exhibits.forEach(applyTint); $('#tintOn').checked = tint; }
 $('#tintOn').onchange = toggleTint;
 // the grid on the ground: off under the coverage map and behind a sky (it is drawn opaque, it would cut through)
 let gridOn = true;
-function showGrid() { if (grid) grid.visible = !siteMode() || (gridOn && !coverage.on); $('#gridOn').checked = gridOn; }
+function showGrid() { if (grid) grid.visible = gridOn && !coverage.on; $('#gridOn').checked = gridOn; }
 $('#gridOn').onchange = e => { gridOn = e.target.checked; showGrid(); };
 
-// ---------- site: the mode switch ----------
-const MODE_KEY = 'gaussianExhibition.mode';
+// ---------- site: new exhibits ----------
 function siteAdded(ex) {
   ex.visible ??= true;
-  const used = new Set(siteOnes().filter(e => e !== ex).map(e => e.color));
+  const used = new Set(exhibits.filter(e => e !== ex).map(e => e.color));
   ex.color ??= PALETTE.find(c => !used.has(c)) || PALETTE[exhibits.length % PALETTE.length];
-  if (siteMode()) wantSkyCheck(ex);
+  wantSkyCheck(ex);
 }
-function setViewMode(m, frame = true) {
-  m = m === 'site' ? 'site' : 'exhibition';
-  const changed = m !== viewMode;
-  viewMode = m;
-  try { localStorage.setItem(MODE_KEY, m); } catch {}
-  document.body.classList.toggle('mode-site', m === 'site');
-  $('#mExh').classList.toggle('on', m !== 'site'); $('#mSite').classList.toggle('on', m === 'site');
-  $('#listTitle').textContent = m === 'site' ? 'Site' : 'Exhibition';
-  if (!changed) return;
-  if (erasing) endErase();
-  if (aligning) endAlign();
-  if (coverage.on) toggleCoverage();
-  if (m === 'site' && gumOn) setGumball(false);
-  stopTween();
-  layout(); showGrid();
-  if (m === 'site') siteOnes().forEach(wantSkyCheck);
-  if (sky.root) sky.root.visible = m === 'site';
-  exhibits.forEach(e => e.far = undefined);
-  select(selected);
-  if (frame && exhibits.length) overview();
-}
-$('#mExh').onclick = () => setViewMode('exhibition');
-$('#mSite').onclick = () => setViewMode('site');
 
 // ---------- site: camera ----------
 function siteFrame(box) {
@@ -2623,7 +2351,7 @@ function sitePick(x, y, filter = () => true) {
   const ray = rayFrom(x, y), o = ray.origin, d = ray.direction, hitP = new THREE.Vector3();
   const tanPx = PICK_PX * 2 * Math.tan(camera.fov / 2 * DEG) / dom.clientHeight;
   let best = null, bestT = Infinity;
-  for (const ex of siteOnes()) {
+  for (const ex of exhibits) {
     if (ex.visible === false || !ex.root.visible || !filter(ex)) continue;
     const w = siteWorld(ex);
     if (!w.length) { // a mesh: its box
@@ -2662,7 +2390,7 @@ function setGizmo(mode) {
 }
 setGizmo('translate');
 function siteSelect() {
-  const s = siteMode() ? selected : null;
+  const s = selected;
   if (s && !erasing && !aligning) tc.attach(s.root); else tc.detach();
   $('#sel').classList.toggle('hidden', !s);
   if (s) { $('#selName').textContent = scanBase(s); $('#selName').style.color = s.color; fillFields(); }
@@ -2670,7 +2398,7 @@ function siteSelect() {
 const F = ['px', 'py', 'pz', 'ry', 'rx', 'rz', 'sc'];
 function fillFields() {
   const s = selected;
-  if (!siteMode() || !s || !s.site) return;
+  if (!s || !s.site) return;
   const r = s.root, e = new THREE.Euler().setFromQuaternion(r.quaternion, 'YXZ');
   const vals = { px: r.position.x, py: r.position.y, pz: r.position.z, ry: e.y / DEG, rx: e.x / DEG, rz: e.z / DEG, sc: r.scale.x };
   for (const k of F) { const el = $('#' + k); if (document.activeElement !== el) el.value = +vals[k].toFixed(k === 'sc' ? 4 : k[0] === 'r' ? 2 : 3); }
@@ -2772,7 +2500,7 @@ for (const o of [markA, markB, links]) { o.renderOrder = 999; o.frustumCulled = 
 function startAlign() {
   if (!selected) return;
   if (erasing) endErase();
-  if (siteOnes().filter(e => e.visible !== false).length < 2) { flash('Show at least two scans to align one to another.'); return; }
+  if (exhibits.filter(e => e.visible !== false).length < 2) { flash('Show at least two scans to align one to another.'); return; }
   aligning = { ex: selected, pairs: [], a: null };
   $('#align').classList.remove('hidden'); $('#alMoving').textContent = scanBase(selected);
   $('#alMoving').style.color = selected.color; $('#bAlign').classList.add('on');
@@ -2908,20 +2636,18 @@ const covCanvas = document.createElement('canvas'), covCtx = covCanvas.getContex
 let covTimer;
 function scheduleCoverage() { clearTimeout(covTimer); covTimer = setTimeout(computeCoverage, 250); }
 function toggleCoverage() {
-  coverage.on = !coverage.on && siteMode();
-  $('#bCov').classList.toggle('on', coverage.on);
+  coverage.on = !coverage.on;
   $('#covOn').checked = coverage.on;
   if (coverage.on) { toggleMenu(true); $('#covSec').open = true; }
   showGrid();
   if (coverage.on) computeCoverage(); else { if (coverage.mesh) coverage.mesh.visible = false; $('#hover').style.display = 'none'; }
   applySplatVisibility();
 }
-$('#bCov').onclick = toggleCoverage;
 $('#covOn').onchange = toggleCoverage;
-function applySplatVisibility() { const show = !coverage.on || $('#covSplats').checked; siteOnes().forEach(e => e.content.visible = show); }
+function applySplatVisibility() { const show = !coverage.on || $('#covSplats').checked; exhibits.forEach(e => e.content.visible = show); }
 $('#covSplats').onchange = applySplatVisibility;
 function computeCoverage() {
-  const list = siteOnes().filter(e => e.visible !== false && siteWorld(e).length);
+  const list = exhibits.filter(e => e.visible !== false && siteWorld(e).length);
   if (!list.length) { if (coverage.mesh) coverage.mesh.visible = false; $('#covStats').textContent = 'No scans shown.'; return; }
   // ground: low percentile of all heights
   const ys = [];
@@ -3054,7 +2780,7 @@ const SKY_SCALE = 25;
 const sky = { name: '', root: null, mesh: null, loading: false };
 let wantSky = null; // from a saved alignment: '' = none, a name = that scan's sky, null = not said (the first scan's)
 function wantSkyCheck(ex) {
-  if (!ex.splat || !ex.file || !siteMode()) return;
+  if (!ex.splat || !ex.file) return;
   if (wantSky === null ? !sky.name && !sky.loading : wantSky === ex.name && sky.name !== ex.name) setSky(ex.name);
 }
 async function setSky(name) {
@@ -3080,14 +2806,14 @@ async function setSky(name) {
     // keep the source scan's heading, so its sun and skyline stay where they were
     const e = new THREE.Euler().setFromQuaternion(src.root.quaternion, 'YXZ');
     root.quaternion.setFromEuler(new THREE.Euler(0, e.y, 0, 'YXZ'));
-    root.scale.setScalar(SKY_SCALE); root.renderOrder = -5; root.visible = siteMode();
+    root.scale.setScalar(SKY_SCALE); root.renderOrder = -5;
     scene.add(root);
     sky.root = root; sky.mesh = mesh;
   } catch (err) { console.error('sky', err); flash('Could not make the sky from ' + name); }
   finally { sky.loading = false; }
 }
 function renderSkyOptions() {
-  const sel = $('#sky'), names = siteOnes().filter(e => e.splat).map(e => e.name);
+  const sel = $('#sky'), names = exhibits.filter(e => e.splat).map(e => e.name);
   if ([...sel.options].slice(1).map(o => o.value).join('\n') !== names.join('\n')) {
     sel.length = 1;
     for (const n of names) sel.add(new Option('from ' + n.replace(/\.[^.]+$/, ''), n));
@@ -3103,12 +2829,11 @@ function readLayout(json) {
   let now = 0;
   for (const p of list) {
     if (!p?.name) continue;
-    const ex = siteOnes().find(e => e.name === p.name);
+    const ex = exhibits.find(e => e.name === p.name);
     if (ex) { if (ex.site) pushSiteUndo(ex); applyPlacement(ex, p); now++; } else pendingLayout.set(p.name, p);
   }
   if (json?.floaters) setFloaters(!!json.floaters.on, CLEAN[json.floaters.level] ? json.floaters.level : floaterLevel);
   if (json && 'sky' in json) { wantSky = json.sky || ''; if (!wantSky || exhibits.some(e => e.name === wantSky)) setSky(wantSky); }
-  if (!siteMode()) setViewMode('site', false);
   layout(); siteMoved(); renderList();
   if (json?.camera?.position) { stopTween(); camera.position.fromArray(json.camera.position); if (json.camera.look) { setLook(new THREE.Vector3().fromArray(json.camera.look)); applyCam(); } }
   const later = list.length - now;
@@ -3120,7 +2845,7 @@ function saveLayout() {
       'floaters = on: floaters removed (the Show floaters switch off), and the strength; erase = spheres x,y,z,radius in the file\'s own coordinates, hidden by hand',
     camera: { position: camera.position.toArray().map(v => +v.toFixed(3)), look: lookDir().toArray().map(v => +v.toFixed(4)) },
     sky: sky.name || null, floaters: { on: floatersOn, level: floaterLevel },
-    scans: siteOnes().filter(e => e.site).map(e => ({ name: e.name, size: e.file?.size, splats: e.splat?.numSplats, ...placementOf(e) })) };
+    scans: exhibits.filter(e => e.site).map(e => ({ name: e.name, size: e.file?.size, splats: e.splat?.numSplats, ...placementOf(e) })) };
   const text = JSON.stringify(data, null, 1);
   // published on claude.ai, the page may only hand out files through the viewer's downloads capability
   if (downloads) {
@@ -3165,15 +2890,183 @@ function readSplats() {
   spark.lodSplatCount = n; $('#splatsOut').textContent = fmtN(n);
 }
 $('#splats').value = Math.round(Math.log(DEFAULT_SPLATS / 2e5) / Math.log(100) * 100);
-function readPixel() { const v = +$('#pixel').value / 100; spark.lodRenderScale = Math.pow(8, v); $('#pixelOut').textContent = '×' + spark.lodRenderScale.toFixed(1); }
-$('#splats').oninput = readSplats; $('#pixel').oninput = readPixel;
-readSplats(); readPixel();
+$('#splats').oninput = readSplats;
+readSplats();
 function siteTick() {
   // the sky stays around the camera; looking steeply down (top view, coverage) its ground half would only cover the site
-  if (sky.root) { sky.root.position.copy(camera.position); sky.root.visible = siteMode() && pitch > -1; }
+  if (sky.root) { sky.root.position.copy(camera.position); sky.root.visible = pitch > -1; }
   if (aligning) drawMarks();
 }
-Object.assign(window.exhibition, { setViewMode, sitePick, hornRotation, siteWorld }); // for testing from the console
+Object.assign(window.exhibition, { sitePick, hornRotation, siteWorld }); // for testing from the console
+
+// ---------- moving: Walk | Fly ----------
+// Walk: first person at eye height, on the ground. Fly: free.
+// The ground is read from the scans themselves (a height map of their points, half a metre per square) and
+// from meshes (a ray straight down), so a client walks on the street and up the stairs of the project model.
+const EYE = 1.65, WALK = 1.4, RUN = 4.2, STEP = .55, GRAVITY = 9.8, JUMP = 3.6;
+let navMode = 'fly', navReady = true, wantNav = null;
+const feet = new THREE.Vector3();
+let fallV = 0, onGround = false, eyeY = null, navGoal = null;
+const joy = { x: 0, y: 0 };
+
+// height map of the shown scans: per square the low tenth of its points (the floor, not a wall or a tree)
+const GROUND = { key: '', cell: .5 };
+function groundMap() {
+  const list = exhibits.filter(e => e.visible !== false && siteWorld(e).length);
+  const key = worldVersion + '|' + list.map(e => siteWorld(e).length).join(',');
+  if (GROUND.key === key) return GROUND;
+  GROUND.key = key; GROUND.h = null;
+  const box = sitesBox(list); if (box.isEmpty()) return GROUND;
+  const cell = Math.max(.5, (box.max.x - box.min.x) / 1500, (box.max.z - box.min.z) / 1500);
+  const x0 = box.min.x, z0 = box.min.z, W = Math.ceil((box.max.x - x0) / cell) + 1, H = Math.ceil((box.max.z - z0) / cell) + 1;
+  const count = new Uint32Array(W * H);
+  const cellOf = (w, i) => Math.floor((w[i + 2] - z0) / cell) * W + Math.floor((w[i] - x0) / cell);
+  for (const e of list) { const w = siteWorld(e); for (let i = 0; i < w.length; i += 3) count[cellOf(w, i)]++; }
+  const start = new Uint32Array(W * H + 1);
+  for (let j = 0; j < W * H; j++) start[j + 1] = start[j] + count[j];
+  const ys = new Float32Array(start[W * H]), fill = start.slice(0, W * H);
+  for (const e of list) { const w = siteWorld(e); for (let i = 0; i < w.length; i += 3) ys[fill[cellOf(w, i)]++] = w[i + 1]; }
+  const h = new Float32Array(W * H).fill(NaN);
+  for (let j = 0; j < W * H; j++) {
+    const n = count[j]; if (n < 3) continue;
+    const seg = ys.subarray(start[j], start[j + 1]).sort();
+    h[j] = seg[Math.floor(n * .1)];
+  }
+  Object.assign(GROUND, { cell, x0, z0, W, H, h });
+  return GROUND;
+}
+const groundRay = new THREE.Raycaster();
+const solidMeshes = () => { const out = []; for (const e of exhibits) if (!e.splat && e.visible !== false && e.root.visible) e.content.traverse(o => { if (o.isMesh) out.push(o); }); return out; };
+// the highest floor at (x, z) that is no more than a step above y; null when there is none
+function groundAt(x, z, y) {
+  let best = null;
+  const g = groundMap();
+  if (g.h) {
+    const cx = Math.floor((x - g.x0) / g.cell), cz = Math.floor((z - g.z0) / g.cell);
+    if (cx >= 0 && cz >= 0 && cx < g.W && cz < g.H) { const v = g.h[cz * g.W + cx]; if (v === v && v <= y + STEP) best = v; }
+  }
+  const meshes = solidMeshes();
+  if (meshes.length) {
+    groundRay.set(new THREE.Vector3(x, y + STEP, z), new THREE.Vector3(0, -1, 0)); groundRay.far = 60;
+    const hit = groundRay.intersectObjects(meshes, false)[0];
+    if (hit && (best === null || hit.point.y > best)) best = hit.point.y;
+  }
+  return best;
+}
+// a wall of a mesh between here and there, at knee and chest height
+function blocked(from, to) {
+  const meshes = solidMeshes(); if (!meshes.length) return false;
+  const d = to.clone().sub(from); d.y = 0; const len = d.length(); if (len < 1e-6) return false;
+  d.divideScalar(len);
+  for (const hgt of [.45, 1.2]) {
+    groundRay.set(new THREE.Vector3(from.x, from.y + hgt, from.z), d); groundRay.far = len + .3;
+    if (groundRay.intersectObjects(meshes, false).length) return true;
+  }
+  return false;
+}
+
+function setNav(m, quiet = false) {
+  if (m !== 'walk') m = 'fly';
+  navMode = m; navReady = m === 'fly'; navGoal = null;
+  for (const [k, id] of [['walk', '#nWalk'], ['fly', '#nFly']]) $(id).classList.toggle('on', k === m);
+  document.body.classList.toggle('on-ground', m !== 'fly');
+  if (m === 'fly') { eyeY = null; speed = Math.max(speed, 2); }
+  if (!quiet && m === 'walk') flash('Walk: W A S D or the arrows, drag to look around, double-click to walk somewhere.', 4500);
+}
+$('#nWalk').onclick = () => setNav('walk');
+$('#nFly').onclick = () => setNav('fly');
+
+// onto the ground: where you look (when it is near) or straight below you
+function navSync() {
+  const r = dom.getBoundingClientRect(), hit = exhibits.length ? sitePick(r.left + r.width / 2, r.top + r.height / 2) : null;
+  const camGround = camera.position.y - EYE;
+  let p = hit && hit.t < 60 && Math.abs(hit.point.y - camGround) > 1.2 ? hit.point.clone() : camera.position.clone().setY(camGround);
+  const g = groundAt(p.x, p.z, p.y + 1.5) ?? groundAt(p.x, p.z, p.y + 50);
+  if (g !== null) p.y = g;
+  feet.copy(p); fallV = 0; eyeY = null;
+  navReady = true;
+  const pose = navPose(0);
+  animateTo(pose.pos, pose.look); tween.nav = true;
+}
+// where the camera is for the feet, and a point it looks at
+function navPose(p = pitch) {
+  const dir = new THREE.Vector3(-Math.sin(yaw) * Math.cos(p), Math.sin(p), -Math.cos(yaw) * Math.cos(p));
+  const pos = feet.clone().setY(eyeY ?? feet.y + EYE);
+  return { pos, look: pos.clone().add(dir) };
+}
+function navTick(dt) {
+  if (navMode === 'fly') return;
+  if (['hold', 'play'].includes(INTRO.state)) { navReady = false; return; }
+  if (tween) { if (!tween.nav) navReady = false; return; }
+  if (!navReady) { navSync(); return; }
+  // input: keys, the touch stick, or a point to walk to
+  let ix = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0) + joy.x;
+  let iz = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0) + joy.y;
+  const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const move = new THREE.Vector3().addScaledVector(right, ix).addScaledVector(fwd, -iz);
+  if (move.lengthSq() > 1e-4) navGoal = null;
+  else if (navGoal) {
+    const d = navGoal.clone().sub(feet); d.y = 0;
+    if (d.length() < .25) navGoal = null; else move.copy(d.normalize());
+  }
+  if (move.lengthSq() > 1) move.normalize();
+  const v = (keys.has('shift') || Math.hypot(joy.x, joy.y) > .95 ? RUN : WALK) * speedMul;
+  if (move.lengthSq() > 1e-4) {
+    const to = feet.clone().addScaledVector(move, v * dt);
+    // walls of meshes stop you; sliding along them works one axis at a time
+    if (!blocked(feet, to)) feet.copy(to);
+    else {
+      const tx = feet.clone().setX(to.x), tz = feet.clone().setZ(to.z);
+      if (!blocked(feet, tx)) feet.copy(tx); else if (!blocked(feet, tz)) feet.copy(tz); else navGoal = null;
+    }
+  }
+  // the ground: step up, or fall
+  const g = groundAt(feet.x, feet.z, feet.y);
+  if (keys.has(' ') && onGround) { fallV = JUMP; onGround = false; }
+  if (g !== null && feet.y <= g + .02 && fallV <= 0) { feet.y = g; fallV = 0; onGround = true; }
+  else {
+    fallV -= GRAVITY * dt; feet.y += fallV * dt;
+    if (g !== null && feet.y <= g) { feet.y = g; fallV = 0; onGround = true; } else onGround = g !== null && feet.y - g < .05;
+    if (g === null && fallV < 0) { feet.y -= fallV * dt; fallV = 0; onGround = true; } // nothing below: stay at this height
+  }
+  // the eye follows steps smoothly
+  const eyeTo = feet.y + EYE;
+  eyeY = eyeY === null ? eyeTo : eyeY + (eyeTo - eyeY) * Math.min(1, dt * (fallV ? 30 : 12));
+  const pose = navPose();
+  camera.position.copy(pose.pos);
+  applyCam();
+}
+// looking around: dragging turns the view, it does not orbit
+function navLook(dx, dy) {
+  yaw -= dx * .0045;
+  pitch = THREE.MathUtils.clamp(pitch - dy * .0045, -1.45, 1.45);
+  applyCam();
+}
+
+// the stick for thumbs, in Walk on touch screens
+{
+  const pad = $('#joy'), knob = $('#joyKnob'); let id = null;
+  const set = e => {
+    const r = pad.getBoundingClientRect(), R = r.width / 2;
+    let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    joy.x = x; joy.y = y; knob.style.transform = `translate(${x * R * .55}px, ${y * R * .55}px)`;
+  };
+  pad.addEventListener('pointerdown', e => { id = e.pointerId; pad.setPointerCapture(id); set(e); e.preventDefault(); });
+  pad.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
+  const end = e => { if (e.pointerId !== id) return; id = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+  pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+}
+
+// ---------- the link for clients ----------
+// A published or shared link opens for looking only: Walk, Fly and the menu. Edit (in the menu) brings the tools back.
+const forClient = new URLSearchParams(location.search).has('open') && !new URLSearchParams(location.search).has('edit');
+function setClient(on) {
+  document.body.classList.toggle('client', on);
+  if (on) { select(null); if (erasing) endErase(); if (aligning) endAlign(); if (coverage.on) toggleCoverage(); }
+}
+$('#bEdit').onclick = () => { setClient(false); toggleMenu(false); };
+setClient(forClient);
+Object.assign(window.exhibition, { setNav, groundAt, feet: () => feet.clone(), navState: () => ({ navMode, navReady, onGround }) }); // for testing
 
 // ---------- intro ----------
 // A few seconds when a scene opens, for all its scans at once: the camera turns half around the main object
@@ -3185,7 +3078,7 @@ Object.assign(window.exhibition, { setViewMode, sitePick, hornRotation, siteWorl
 const INTRO_KEY = 'gaussianExhibition.intro';
 const INTRO = { on: (() => { try { return JSON.parse(localStorage.getItem(INTRO_KEY)) ?? true; } catch { return true; } })(),
   state: 'off', T: 0, items: [], wire: null, path: null };
-const INTRO_LEN = 4;     // seconds, the whole intro
+let INTRO_LEN = (() => { try { return +localStorage.getItem('gaussianExhibition.introLen') || 4; } catch { return 4; } })(); // seconds, the whole intro
 const INTRO_SPIN = .55;  // share of it the camera turns; after that it only glides in
 // shares of the intro: the wave grows from the core (BEAM0) to the object's edge (BEAM1), then the floaters come in until FLOAT1
 const BEAM0 = .2, BEAM1 = .55, FLOAT1 = .8, GLOW = new THREE.Color(1, .78, .55);
@@ -3391,6 +3284,13 @@ function setIntro(on) {
   try { localStorage.setItem(INTRO_KEY, JSON.stringify(on)); } catch {}
 }
 $('#introOn').checked = INTRO.on;
+function setIntroLen(v, keep = true) {
+  INTRO_LEN = THREE.MathUtils.clamp(+v || 4, 1, 15);
+  $('#introLen').value = INTRO_LEN; $('#introLenOut').textContent = INTRO_LEN + ' s';
+  if (keep) try { localStorage.setItem('gaussianExhibition.introLen', INTRO_LEN); } catch {}
+}
+setIntroLen(INTRO_LEN);
+$('#introLen').oninput = e => setIntroLen(e.target.value);
 $('#introOn').onchange = e => setIntro(e.target.checked);
 // Play: the intro again on what is loaded now, also when the switch is off
 $('#introPlay').onclick = () => { introStop(); INTRO.state = 'hold'; introAdd(); introPlay(true); };
@@ -3398,11 +3298,11 @@ window.intro = INTRO; // for testing from the console
 
 // what the intro shows: every exhibit, its box in the room and its points (centres of splats, vertices of meshes)
 function introItems() {
-  const list = (siteMode() ? siteOnes() : exhibits).map(ex => ({ splat: ex.splat || null, obj: ex.splat ? null : ex.content, box: ex.box ? worldBox(ex) : null,
-    points: () => siteMode() ? siteWorld(ex) : introPoints(ex) }));
-  return siteMode() && sky.mesh ? [...list, { obj: sky.mesh, late: true }] : list; // the site's sky comes in with the floaters
+  const list = exhibits.map(ex => ({ splat: ex.splat || null, obj: ex.splat ? null : ex.content, box: ex.box ? worldBox(ex) : null,
+    points: () => siteWorld(ex).length ? siteWorld(ex) : meshPoints(ex) }));
+  return sky.mesh ? [...list, { obj: sky.mesh, late: true }] : list; // the site's sky comes in with the floaters
 }
-function introPoints(ex) {
+function meshPoints(ex) {
   ex.root.updateMatrixWorld(true);
   const out = [], v = new THREE.Vector3();
   if (ex.samples) {
@@ -3417,8 +3317,7 @@ function introPoints(ex) {
 }
 
 // ---------- loop ----------
-applyTheme(); applyCam(); readRadius(); readBudget(); showSpeed();
-{ const m = viewMode; viewMode = ''; setViewMode(m, false); } // the mode the page opens in: from ?mode= or the last visit
+applyTheme(); applyCam(); readBudget(); showSpeed();
 const clock = new THREE.Clock();
 let detailClock = 0;
 renderer.setAnimationLoop(() => {
@@ -3436,13 +3335,14 @@ renderer.setAnimationLoop(() => {
     (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0),
     (keys.has('q') ? 1 : 0) - (keys.has('e') ? 1 : 0),
     (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0));
-  if (v.lengthSq()) {
+  if (v.lengthSq() && navMode === 'fly') {
     const m = speed * speedMul * (keys.has('shift') ? 3 : 1) * dt;
     const fwd = lookDir(), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
     camera.position.addScaledVector(right, v.x * m)
       .addScaledVector(new THREE.Vector3(0, 1, 0), v.y * m)
       .addScaledVector(fwd, -v.z * m);
   }
+  navTick(dt);
   if ((detailClock += dt) > .25) { detailClock = 0; updateDetail(); }
   renderer.render(scene, camera);
   snapRequest?.();
@@ -3452,12 +3352,12 @@ renderer.setAnimationLoop(() => {
 // ---------- first steps: numbered notes with arrows over a darkened screen; ? shows them again ----------
 const TOUR = [
   { main: 1, el: () => $('#bAdd'), side: 'bottom', t: 'Add', s: 'drop splats, point clouds or meshes anywhere on the page, or click here.' },
-  { main: 1, el: () => dom, side: 'inside', t: 'Walk through', s: 'drag to orbit · W A S D to fly · double-click an exhibit to fly to it.' },
+  { main: 1, el: () => $('#navSeg'), side: 'bottom', t: 'Walk, Fly', s: 'on foot or freely · W A S D to move, drag to look, double-click to go there.' },
   { main: 1, el: () => $('#floatSwitch'), side: 'bottom', t: 'Show floaters', s: 'switch off to take loose splats and sky domes out of every scan.' },
-  { el: () => $('#list:not(.hidden)'), side: 'right', t: 'Exhibition', s: 'every exhibit · click to select, erase floaters by hand.' },
+  { el: () => $('#list:not(.hidden)'), side: 'right', t: 'Scans', s: 'click one to move, turn or align it into its place.' },
   { el: () => $('#bSave'), side: 'bottom', t: 'Save', s: 'everything as one .zip · drop it here to open it again.' },
-  { el: () => $('#bPublish'), side: 'bottom', t: 'Publish', s: 'online for a few days, as a link to share.' },
-  { el: () => $('#bMenu'), side: 'bottom', t: 'Settings', s: 'view, detail, points, gumball and all keys.' },
+  { el: () => $('#bPublish'), side: 'bottom', t: 'Publish', s: 'a link for your client: it opens on foot, without the tools.' },
+  { el: () => $('#bMenu'), side: 'bottom', t: 'Settings', s: 'view, coverage, alignment and all keys.' },
 ];
 let tourMore = false;
 function showTour() {
@@ -3466,7 +3366,7 @@ function showTour() {
   tour.classList.remove('hidden');
   svg.querySelectorAll('.ring, .arrow').forEach(n => n.remove()); holes.querySelectorAll('.hole').forEach(n => n.remove()); notes.textContent = '';
   const NS = 'http://www.w3.org/2000/svg', mk = (parent, tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); parent.append(n); return n; };
-  card.innerHTML = '<h3>An exhibition in 3 steps</h3>';
+  card.innerHTML = '<h3>A site in 3 steps</h3>';
   const items = [];
   let n = 0;
   for (const h of TOUR) {
